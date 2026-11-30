@@ -19,8 +19,7 @@ const expectedTables = {
   ],
   lowerA: [
     ['barbell-back-squat', 3, 5, 8, 'reps', false, 240, '2', 'barbell'],
-    ['barbell-romanian-deadlift', 2, 6, 10, 'reps', false, 180, '2', 'barbell'],
-    ['seated-leg-curl', 3, 10, 15, 'reps', false, 120, '1–2', 'machine'],
+    ['seated-leg-curl', 4, 10, 15, 'reps', false, 120, '1–2', 'machine'],
     ['selection-leg-extension', 2, 10, 15, 'reps', false, 120, '1–2', 'machine'],
     ['supported-single-leg-standing-db-calf-raise', 3, 8, 15, 'reps', true, 120, '1–2', 'dumbbell'],
     ['hanging-knee-raise', 2, 8, 15, 'reps', false, 90, '2', 'bodyweight'],
@@ -40,7 +39,7 @@ const expectedTables = {
     ['db-reverse-wrist-curl', 2, 12, 20, 'reps', false, 60, '2', 'dumbbell'],
   ],
   lowerB: [
-    ['barbell-romanian-deadlift', 2, 6, 10, 'reps', false, 180, '2', 'barbell'],
+    ['barbell-romanian-deadlift', 3, 6, 10, 'reps', false, 180, '2', 'barbell'],
     ['supported-db-stationary-split-squat', 3, 8, 12, 'reps', true, 180, '2', 'dumbbell'],
     ['seated-leg-curl', 3, 10, 15, 'reps', false, 120, '1–2', 'machine'],
     ['selection-leg-extension', 2, 10, 15, 'reps', false, 120, '1–2', 'machine'],
@@ -76,12 +75,12 @@ describe('programme tables', () => {
       workoutIds.map((workoutId) =>
         getExercises(workoutId, 'baseline').reduce((total, exercise) => total + exercise.sets, 0),
       ),
-    ).toEqual([23, 19, 23, 19]);
+    ).toEqual([23, 18, 23, 20]);
     expect(
       workoutIds.map((workoutId) =>
         getExercises(workoutId, 'intro').reduce((total, exercise) => total + exercise.sets, 0),
       ),
-    ).toEqual([20, 16, 20, 16]);
+    ).toEqual([20, 14, 20, 16]);
   });
 
   it.each(workoutIds)(
@@ -197,7 +196,7 @@ describe('programme tables', () => {
       Chest: 10,
       Quads: 10,
       Hamstrings: 10,
-      Glutes: 10,
+      Glutes: 9,
       'Side delts': 6,
       'Rear delts': 4,
       Biceps: 4,
@@ -261,9 +260,13 @@ describe('programme tables', () => {
         else definitions.set(exercise.id, movement);
       }
     }
-    expect(workouts.lowerA.exercises[1].id).toBe(workouts.lowerB.exercises[0].id);
+    // Keep barbell squats and RDLs on separate lower days to avoid back-to-back lower-back load.
+    expect(
+      workouts.lowerA.exercises.some((exercise) => exercise.id === 'barbell-romanian-deadlift'),
+    ).toBe(false);
+    expect(workouts.lowerA.exercises[1].id).toBe(workouts.lowerB.exercises[2].id);
     expect(workouts.upperA.exercises[0].id).not.toBe(workouts.upperB.exercises[0].id);
-    expect(workouts.lowerA.exercises[4].id).toBe(workouts.lowerB.exercises[4].id);
+    expect(workouts.lowerA.exercises[3].id).toBe(workouts.lowerB.exercises[4].id);
   });
 
   it('uses the real leg curl on both lower days instead of a workaround', () => {

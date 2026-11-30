@@ -728,11 +728,10 @@ export const workouts: Record<WorkoutId, Workout> = {
     primary: ['Quads', 'Glutes', 'Hamstrings', 'Calves', 'Abdominals', 'Forearms'],
     supporting: ['Trunk and spinal bracing'],
     warmup:
-      'Squat-strength day. Warm up 5 minutes on the bike, then perform 3–4 squat ramp-up sets with the safety arms tested and 1–2 lighter RDL sets. Warm-ups are additional to working sets.',
+      'Squat-strength day. Warm up 5 minutes on the bike, then perform 3–4 squat ramp-up sets with the safety arms tested. Warm-ups are additional to working sets.',
     exercises: [
       prescribe(backSquat, 3, 5, 8),
-      prescribe(barbellRdl, 2, 6, 10),
-      prescribe(seatedLegCurl, 3, 10, 15),
+      prescribe(seatedLegCurl, 4, 10, 15),
       prescribe(legExtension, 2, 10, 15),
       prescribe(standingCalf, 3, 8, 15),
       prescribe(kneeRaise, 2, 8, 15),
@@ -777,7 +776,7 @@ export const workouts: Record<WorkoutId, Workout> = {
     warmup:
       'Hinge and unilateral-leg day. Warm up 5 minutes, rehearse the hinge, then perform 2–3 RDL ramp-up sets and an easy supported split-squat set per side. Keep the rear foot on the floor.',
     exercises: [
-      prescribe(barbellRdl, 2, 6, 10),
+      prescribe(barbellRdl, 3, 6, 10),
       prescribe(supportedSplitSquat, 3, 8, 12),
       prescribe(seatedLegCurl, 3, 10, 15),
       prescribe(legExtension, 2, 10, 15),

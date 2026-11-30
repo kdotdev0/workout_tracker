@@ -401,12 +401,12 @@ describe('backup validation', () => {
   });
 
   it('continues barbell-RDL history recorded under the old alternative alias', () => {
-    const prior = startSession('lowerA', '2026-11-03', 'intro');
-    prior.exercises[1]!.exercise.id = 'db-romanian-deadlift~alt';
+    const prior = startSession('lowerB', '2026-11-06', 'intro');
+    prior.exercises[0]!.exercise.id = 'db-romanian-deadlift~alt';
     const completed = finishSession(recordSet(prior, 'db-romanian-deadlift~alt', set()));
     const current = startSession('lowerB', '2026-11-20', 'intro');
     expect(previousPerformance([completed], current, 'barbell-romanian-deadlift')?.date).toBe(
-      '2026-11-03',
+      '2026-11-06',
     );
   });
 

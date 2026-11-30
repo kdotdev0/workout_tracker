@@ -19,11 +19,11 @@ For the first two exposures to a new movement, use two sets at about 3 RIR. Move
 | Day      | Session | Baseline sets | Introduction sets |
 | -------- | ------- | ------------: | ----------------: |
 | Monday   | Upper A |            19 |                16 |
-| Tuesday  | Lower A |            15 |                12 |
+| Tuesday  | Lower A |            14 |                10 |
 | Thursday | Upper B |            19 |                16 |
-| Friday   | Lower B |            15 |                12 |
+| Friday   | Lower B |            16 |                12 |
 
-Wednesday and the weekend are recovery days. Saturday may replace Friday when needed. Continue the sequence after a missed session. There are 68 target-phase working sets, 56 Introduction sets, and 18 distinct movements.
+Wednesday and the weekend are recovery days. Saturday may replace Friday when needed. Continue the sequence after a missed session. There are 68 target-phase working sets, 54 Introduction sets, and 18 distinct movements (excluding the 16 weekly forearm sets added at the end of each session). Squats (Lower A) and barbell RDLs (Lower B) are split onto separate lower days so heavy axial and hip-hinge lower-back loading never stacks back-to-back.
 
 ## Evidence behind the selections
 
@@ -64,20 +64,19 @@ Bench-strength day. Warm up 5 minutes on the bike or rower, then perform 3–4 p
 
 ### Day 2 — Lower A (Tuesday)
 
-Squat-strength day. Warm up 5 minutes on the bike, then perform 3–4 squat ramp-up sets with the safety arms tested and 1–2 lighter RDL sets. Warm-ups are additional to working sets.
+Squat-strength day. Warm up 5 minutes on the bike, then perform 3–4 squat ramp-up sets with the safety arms tested. Warm-ups are additional to working sets.
 
-| Exercise                                    | Working sets × reps | Rest     | RIR | Primary muscles    | Available alternative                                            |
-| ------------------------------------------- | ------------------- | -------- | --- | ------------------ | ---------------------------------------------------------------- |
-| Barbell back squat                          | 3 × 5–8 reps        | 3–4 min  | 2   | Quads, Glutes      | Smith squat — 3 × 5–8 reps                                       |
-| Barbell Romanian deadlift                   | 2 × 6–10 reps       | 2–3 min  | 2   | Hamstrings, Glutes | DB Romanian deadlift — 2 × 6–10 reps                             |
-| Seated leg curl                             | 3 × 10–15 reps      | 90–120 s | 1–2 | Hamstrings         | Standing one-leg cable curl — 3 × 10–15 reps/side                |
-| Leg extension                               | 2 × 10–15 reps      | 90–120 s | 1–2 | Quads              | UNICA leg extension — 2 × 10–15 reps                             |
-| Supported single-leg standing DB calf raise | 3 × 8–15 reps/side  | 90–120 s | 1–2 | Calves             | Supported bodyweight single-leg calf raise — 3 × 15–25 reps/side |
-| Hanging knee raise with pelvic curl         | 2 × 8–15 reps       | 90 s     | 2   | Abdominals         | Dip-station knee raise — 2 × 8–15 reps                           |
-| Seated DB wrist curl                        | 2 × 8–15 reps       | 60 s     | 2   | Forearms           | Cable wrist curl — 2 × 8–15 reps                                 |
-| Standing DB reverse curl                    | 2 × 10–15 reps      | 60 s     | 2   | Forearms           | Cable reverse curl — 2 × 10–15 reps                              |
+| Exercise                                    | Working sets × reps | Rest     | RIR | Primary muscles | Available alternative                                            |
+| ------------------------------------------- | ------------------- | -------- | --- | --------------- | ---------------------------------------------------------------- |
+| Barbell back squat                          | 3 × 5–8 reps        | 3–4 min  | 2   | Quads, Glutes   | Smith squat — 3 × 5–8 reps                                       |
+| Seated leg curl                             | 4 × 10–15 reps      | 90–120 s | 1–2 | Hamstrings      | Standing one-leg cable curl — 4 × 10–15 reps/side                |
+| Leg extension                               | 2 × 10–15 reps      | 90–120 s | 1–2 | Quads           | UNICA leg extension — 2 × 10–15 reps                             |
+| Supported single-leg standing DB calf raise | 3 × 8–15 reps/side  | 90–120 s | 1–2 | Calves          | Supported bodyweight single-leg calf raise — 3 × 15–25 reps/side |
+| Hanging knee raise with pelvic curl         | 2 × 8–15 reps       | 90 s     | 2   | Abdominals      | Dip-station knee raise — 2 × 8–15 reps                           |
+| Seated DB wrist curl                        | 2 × 8–15 reps       | 60 s     | 2   | Forearms        | Cable wrist curl — 2 × 8–15 reps                                 |
+| Standing DB reverse curl                    | 2 × 10–15 reps      | 60 s     | 2   | Forearms        | Cable reverse curl — 2 × 10–15 reps                              |
 
-**19 baseline working sets; 16 in Introduction.** Alternatives replace the original exercise; they are not extra sets.
+**18 baseline working sets; 14 in Introduction.** Alternatives replace the original exercise; they are not extra sets.
 
 ### Day 3 — Upper B (Thursday)
 
@@ -104,7 +103,7 @@ Hinge and unilateral-leg day. Warm up 5 minutes, rehearse the hinge, then perfor
 
 | Exercise                                    | Working sets × reps | Rest     | RIR | Primary muscles    | Available alternative                                            |
 | ------------------------------------------- | ------------------- | -------- | --- | ------------------ | ---------------------------------------------------------------- |
-| Barbell Romanian deadlift                   | 2 × 6–10 reps       | 2–3 min  | 2   | Hamstrings, Glutes | DB Romanian deadlift — 2 × 6–10 reps                             |
+| Barbell Romanian deadlift                   | 3 × 6–10 reps       | 2–3 min  | 2   | Hamstrings, Glutes | DB Romanian deadlift — 3 × 6–10 reps                             |
 | Supported DB stationary split squat         | 3 × 8–12 reps/side  | 2–3 min  | 2   | Quads, Glutes      | Smith squat — 3 × 8–12 reps                                      |
 | Seated leg curl                             | 3 × 10–15 reps      | 90–120 s | 1–2 | Hamstrings         | Standing one-leg cable curl — 3 × 10–15 reps/side                |
 | Leg extension                               | 2 × 10–15 reps      | 90–120 s | 1–2 | Quads              | UNICA leg extension — 2 × 10–15 reps                             |
@@ -113,7 +112,7 @@ Hinge and unilateral-leg day. Warm up 5 minutes, rehearse the hinge, then perfor
 | Seated DB wrist curl                        | 2 × 8–15 reps       | 60 s     | 2   | Forearms           | Cable wrist curl — 2 × 8–15 reps                                 |
 | Standing DB reverse curl                    | 2 × 10–15 reps      | 60 s     | 2   | Forearms           | Cable reverse curl — 2 × 10–15 reps                              |
 
-**19 baseline working sets; 16 in Introduction.** Alternatives replace the original exercise; they are not extra sets.
+**20 baseline working sets; 16 in Introduction.** Alternatives replace the original exercise; they are not extra sets.
 
 ## Weekly coverage
 
@@ -123,7 +122,7 @@ Hinge and unilateral-leg day. Warm up 5 minutes, rehearse the hinge, then perfor
 | Back: pulldowns + rows                            |                         10 | 2 sessions/week |
 | Quadriceps                                        |                         10 | 2 sessions/week |
 | Hamstrings: RDLs + curls                          |                         10 | 2 sessions/week |
-| Glutes: shared squat/split-squat/RDL work         |                         10 | 2 sessions/week |
+| Glutes: shared squat/split-squat/RDL work         |                          9 | 2 sessions/week |
 | Side delts                                        |                          6 | 2 sessions/week |
 | Rear delts                                        |                          4 | 2 sessions/week |
 | Biceps/elbow-flexor isolation                     |                          4 | 2 sessions/week |
