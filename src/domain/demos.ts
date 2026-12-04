@@ -213,7 +213,8 @@ const fileDemos: Readonly<Record<string, ExerciseDemo>> = {
       ...wger,
       creditUrl: 'https://wger.de/media/exercise-video/82/ebf1e6d2-df48-44b8-a791-97f77e801bf3.MOV',
     }),
-    match: 'movement',
+    match: 'related',
+    difference: 'Shown seated, chest toward the knees. Standing bent over works the same way.',
   },
   'smith-squat': {
     ...file('smith-squat', 11.97, {
@@ -229,7 +230,8 @@ const fileDemos: Readonly<Record<string, ExerciseDemo>> = {
       creditUrl:
         'https://wger.de/media/exercise-video/349/9896d82e-d8b6-48af-bdd5-b8545dc523e9.MOV',
     }),
-    match: 'movement',
+    match: 'related',
+    difference: 'Both arms are shown at once. Do one arm at a time from the low pulley.',
   },
 };
 
@@ -240,17 +242,17 @@ export const demos: Readonly<Partial<Record<string, ExerciseDemo>>> = {
     match: 'movement',
   },
   'hanging-knee-raise': {
-    ...vimeo('1130705496'),
+    ...youtube('RD_A-Z15ER4'),
     match: 'related',
     difference:
-      'A fixed straight bar is shown. Use your fixed handles, curl the pelvis toward the ribs and avoid swinging.',
+      'A straight bar is shown. Use your fixed handles, curl the pelvis toward the ribs and avoid swinging.',
   },
   'smith-flat-bench-press': {
     ...vimeo('223935810'),
     match: 'movement',
   },
   'bench-supported-one-arm-db-row': {
-    ...vimeo('363596447'),
+    ...youtube('DMo3HJoawrU'),
     match: 'movement',
   },
   'unica-lat-pulldown': {
@@ -285,8 +287,9 @@ export const demos: Readonly<Partial<Record<string, ExerciseDemo>>> = {
     match: 'movement',
   },
   'supported-db-stationary-split-squat': {
-    ...youtube('cFJvAo9mEr4'),
-    match: 'movement',
+    ...youtube('0l_gvQMWBgk'),
+    match: 'related',
+    difference: 'Hand support on a bench is shown. Hold the rack upright instead.',
   },
   'standing-one-leg-cable-curl': {
     ...youtube('OA7c_8HfdOw'),

@@ -87,43 +87,43 @@ e40d723d9570bf01e02fb2a54a4ee1202d1a451e164ac8702ea3d32aa70866e7  smith-squat.mp
 
 ## Creator-hosted Vimeo embeds
 
-The following four videos and their owner-published posters are served by Vimeo, not copied into this repository or deployment artifact. The [oEmbed API](https://developer.vimeo.com/api/oembed/videos) supplied public embed metadata and matching title/author/poster records, and each player endpoint was verified publicly embeddable. Embedding does not transfer ownership or a Creative Commons licence. Credits link to the original source. Creator-hosted availability and Vimeo privacy rules apply.
+The following two videos and their owner-published posters are served by Vimeo, not copied into this repository or deployment artifact. The [oEmbed API](https://developer.vimeo.com/api/oembed/videos) supplied public embed metadata and matching title/author/poster records, and each player endpoint was verified publicly embeddable. Embedding does not transfer ownership or a Creative Commons licence. Credits link to the original source. Creator-hosted availability and Vimeo privacy rules apply.
 
 | Creator                          | Video                               | Source                                   |
 | -------------------------------- | ----------------------------------- | ---------------------------------------- |
 | Anthony Matlock                  | Tutorial: Smith Machine Bench Press | [Original](https://vimeo.com/223935810)  |
-| Strong Body Strong Mind          | Single Arm Dumbbell Row             | [Original](https://vimeo.com/363596447)  |
 | ActionJax Strength & Performance | Barbell Romanian Deadlift           | [Original](https://vimeo.com/1000189819) |
-| ActionJax Strength & Performance | Hanging Knee Raise                  | [Original](https://vimeo.com/1130705496) |
 
 ## Creator-hosted YouTube embeds (privacy-enhanced)
 
-Where no free local clip or exact publicly embeddable Vimeo clip matches the prescribed setup, the app embeds creator-hosted YouTube demonstrations via `youtube-nocookie.com` only after a user tap. Thumbnails are the matching `i.ytimg.com` posters for each exact video ID. Embedding does not transfer ownership or a Creative Commons licence. Credits link to the original source, and YouTube's availability and privacy rules apply.
+Where no free local clip or exact publicly embeddable Vimeo clip matches the prescribed setup, the app embeds creator-hosted YouTube demonstrations via `youtube-nocookie.com` only after a user tap. Thumbnails are `i.ytimg.com` images for each exact video ID; where a creator thumbnail is a title card, a YouTube-generated mid-video frame of the same video is used. Embedding does not transfer ownership or a Creative Commons licence. Credits link to the original source, and YouTube's availability and privacy rules apply.
 
-| Creator                      | Video                                                    | Source                                                  |
-| ---------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| Renaissance Periodization    | Normal Grip Pulldown                                     | [Original](https://www.youtube.com/watch?v=EUIri47Epcg) |
-| Renaissance Periodization    | Machine Chest Supported Row                              | [Original](https://www.youtube.com/watch?v=_FrrYQxA6kc) |
-| Renaissance Periodization    | Machine Flye                                             | [Original](https://www.youtube.com/watch?v=FDay9wFe5uE) |
-| Renaissance Periodization    | Machine Reverse Flye                                     | [Original](https://www.youtube.com/watch?v=5YK4bgzXDp0) |
-| OPEX Fitness                 | Single Arm Cable Fly - OPEX Exercise Library             | [Original](https://www.youtube.com/watch?v=6svKUFLUEYM) |
-| Renaissance Periodization    | Smith Machine Incline Press                              | [Original](https://www.youtube.com/watch?v=8urE8Z8AMQ4) |
-| Renaissance Periodization    | Incline Dumbbell Curl                                    | [Original](https://www.youtube.com/watch?v=aTYlqC_JacQ) |
-| Resolve Performance          | Dumbbell Split Squat (Contralateral, Supported, In Rack) | [Original](https://www.youtube.com/watch?v=cFJvAo9mEr4) |
-| GCP Fitness                  | Standing Cable Hamstring Curl                            | [Original](https://www.youtube.com/watch?v=OA7c_8HfdOw) |
-| FITTR                        | Standing single leg dumbbell calf raises                 | [Original](https://www.youtube.com/watch?v=PTn6icEeH3Y) |
-| Hospital for Special Surgery | Single-Leg Calf Raise (HSS)                              | [Original](https://www.youtube.com/watch?v=qPd73snQfUs) |
-| My PT Hub                    | Dumbbell Seated Calf Raises                              | [Original](https://www.youtube.com/watch?v=nZACuG67cdg) |
-| UNBROKEN FITNESS SOLUTIONS   | Dip Bar Knee Raise                                       | [Original](https://www.youtube.com/watch?v=vZUAU5IhSQQ) |
-| My PT Hub                    | Seated Dumbbell Palms-Up Wrist Curl                      | [Original](https://www.youtube.com/watch?v=3rsKOL8scsU) |
-| Kas Kuvvet                   | Seated Cable Wrist Curl                                  | [Original](https://www.youtube.com/watch?v=rLxCJTTvHO0) |
-| Ellipse Athletics            | Dumbbell Reverse Wrist Curl                              | [Original](https://www.youtube.com/watch?v=osYPwlBiCRM) |
-| Kas Kuvvet                   | Reverse Grip Seated Cable Wrist Curl                     | [Original](https://www.youtube.com/watch?v=mT7O9obtQII) |
-| OPEX Fitness                 | Dumbbell Reverse Curl - OPEX Exercise Library            | [Original](https://www.youtube.com/watch?v=hUA-fIpM7nA) |
-| Leo Fontana                  | Straight Bar Cable Reverse Curl                          | [Original](https://www.youtube.com/watch?v=17qi9Xmeios) |
-| PureGym                      | How To Do A Reverse Crunch                               | [Original](https://www.youtube.com/watch?v=XY8KzdDcMFg) |
-| Horton Barbell               | Landmine T-Bar Row (How To & Coaching Points)            | [Original](https://www.youtube.com/watch?v=EyA_ym9Ksaw) |
-| FIT.nl                       | Cable Pallof Press                                       | [Original](https://www.youtube.com/watch?v=xeFp4MXad98) |
+| Creator                      | Video                                         | Source                                                  |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------------------- |
+| Renaissance Periodization    | Normal Grip Pulldown                          | [Original](https://www.youtube.com/watch?v=EUIri47Epcg) |
+| Renaissance Periodization    | Machine Chest Supported Row                   | [Original](https://www.youtube.com/watch?v=_FrrYQxA6kc) |
+| Renaissance Periodization    | Machine Flye                                  | [Original](https://www.youtube.com/watch?v=FDay9wFe5uE) |
+| Renaissance Periodization    | Machine Reverse Flye                          | [Original](https://www.youtube.com/watch?v=5YK4bgzXDp0) |
+| OPEX Fitness                 | Single Arm Cable Fly - OPEX Exercise Library  | [Original](https://www.youtube.com/watch?v=6svKUFLUEYM) |
+| Renaissance Periodization    | Smith Machine Incline Press                   | [Original](https://www.youtube.com/watch?v=8urE8Z8AMQ4) |
+| Renaissance Periodization    | Incline Dumbbell Curl                         | [Original](https://www.youtube.com/watch?v=aTYlqC_JacQ) |
+| Get Peachy                   | DB SELF SUPPORTED SPLIT SQUAT (CONTRALATERAL) | [Original](https://www.youtube.com/watch?v=0l_gvQMWBgk) |
+| Renaissance Periodization    | Single Arm Supported Dumbbell Row             | [Original](https://www.youtube.com/watch?v=DMo3HJoawrU) |
+| Renaissance Periodization    | Hanging Knee Raise                            | [Original](https://www.youtube.com/watch?v=RD_A-Z15ER4) |
+| GCP Fitness                  | Standing Cable Hamstring Curl                 | [Original](https://www.youtube.com/watch?v=OA7c_8HfdOw) |
+| FITTR                        | Standing single leg dumbbell calf raises      | [Original](https://www.youtube.com/watch?v=PTn6icEeH3Y) |
+| Hospital for Special Surgery | Single-Leg Calf Raise (HSS)                   | [Original](https://www.youtube.com/watch?v=qPd73snQfUs) |
+| My PT Hub                    | Dumbbell Seated Calf Raises                   | [Original](https://www.youtube.com/watch?v=nZACuG67cdg) |
+| UNBROKEN FITNESS SOLUTIONS   | Dip Bar Knee Raise                            | [Original](https://www.youtube.com/watch?v=vZUAU5IhSQQ) |
+| My PT Hub                    | Seated Dumbbell Palms-Up Wrist Curl           | [Original](https://www.youtube.com/watch?v=3rsKOL8scsU) |
+| Kas Kuvvet                   | Seated Cable Wrist Curl                       | [Original](https://www.youtube.com/watch?v=rLxCJTTvHO0) |
+| Ellipse Athletics            | Dumbbell Reverse Wrist Curl                   | [Original](https://www.youtube.com/watch?v=osYPwlBiCRM) |
+| Kas Kuvvet                   | Reverse Grip Seated Cable Wrist Curl          | [Original](https://www.youtube.com/watch?v=mT7O9obtQII) |
+| OPEX Fitness                 | Dumbbell Reverse Curl - OPEX Exercise Library | [Original](https://www.youtube.com/watch?v=hUA-fIpM7nA) |
+| Leo Fontana                  | Straight Bar Cable Reverse Curl               | [Original](https://www.youtube.com/watch?v=17qi9Xmeios) |
+| PureGym                      | How To Do A Reverse Crunch                    | [Original](https://www.youtube.com/watch?v=XY8KzdDcMFg) |
+| Horton Barbell               | Landmine T-Bar Row (How To & Coaching Points) | [Original](https://www.youtube.com/watch?v=EyA_ym9Ksaw) |
+| FIT.nl                       | Cable Pallof Press                            | [Original](https://www.youtube.com/watch?v=xeFp4MXad98) |
 
 ## Selection notes
 

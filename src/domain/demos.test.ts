@@ -74,7 +74,7 @@ describe('exercise video demonstrations', () => {
     });
     expect(demos['supported-db-stationary-split-squat']).toMatchObject({
       kind: 'youtube',
-      videoId: 'cFJvAo9mEr4',
+      videoId: '0l_gvQMWBgk',
     });
     expect(demos['supported-single-leg-standing-db-calf-raise']).toMatchObject({
       kind: 'youtube',

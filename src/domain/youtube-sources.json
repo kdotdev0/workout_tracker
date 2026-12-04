@@ -30,7 +30,7 @@
   "6svKUFLUEYM": {
     "title": "Single Arm Cable Fly - OPEX Exercise Library",
     "author": "OPEX Fitness",
-    "poster": "https://i.ytimg.com/vi/6svKUFLUEYM/hqdefault.jpg",
+    "poster": "https://i.ytimg.com/vi/6svKUFLUEYM/hq2.jpg",
     "durationSeconds": 13,
     "sourceUrl": "https://www.youtube.com/watch?v=6svKUFLUEYM"
   },
@@ -47,13 +47,6 @@
     "poster": "https://i.ytimg.com/vi/aTYlqC_JacQ/hqdefault.jpg",
     "durationSeconds": 17,
     "sourceUrl": "https://www.youtube.com/watch?v=aTYlqC_JacQ"
-  },
-  "cFJvAo9mEr4": {
-    "title": "Dumbbell Split Squat (Contralateral, Supported, In Rack)",
-    "author": "Resolve Performance",
-    "poster": "https://i.ytimg.com/vi/cFJvAo9mEr4/hqdefault.jpg",
-    "durationSeconds": 50,
-    "sourceUrl": "https://www.youtube.com/watch?v=cFJvAo9mEr4"
   },
   "OA7c_8HfdOw": {
     "title": "Standing Cable Hamstring Curl",
@@ -149,8 +142,29 @@
   "xeFp4MXad98": {
     "title": "Cable Pallof Press",
     "author": "FIT.nl",
-    "poster": "https://i.ytimg.com/vi/xeFp4MXad98/hqdefault.jpg",
+    "poster": "https://i.ytimg.com/vi/xeFp4MXad98/hq2.jpg",
     "durationSeconds": 27,
     "sourceUrl": "https://www.youtube.com/watch?v=xeFp4MXad98"
+  },
+  "0l_gvQMWBgk": {
+    "title": "DB SELF SUPPORTED SPLIT SQUAT (CONTRALATERAL)",
+    "author": "Get Peachy",
+    "poster": "https://i.ytimg.com/vi/0l_gvQMWBgk/hq2.jpg",
+    "durationSeconds": 51,
+    "sourceUrl": "https://www.youtube.com/watch?v=0l_gvQMWBgk"
+  },
+  "DMo3HJoawrU": {
+    "title": "Single Arm Supported Dumbbell Row",
+    "author": "Renaissance Periodization",
+    "poster": "https://i.ytimg.com/vi/DMo3HJoawrU/hqdefault.jpg",
+    "durationSeconds": 14,
+    "sourceUrl": "https://www.youtube.com/watch?v=DMo3HJoawrU"
+  },
+  "RD_A-Z15ER4": {
+    "title": "Hanging Knee Raise",
+    "author": "Renaissance Periodization",
+    "poster": "https://i.ytimg.com/vi/RD_A-Z15ER4/hqdefault.jpg",
+    "durationSeconds": 9,
+    "sourceUrl": "https://www.youtube.com/watch?v=RD_A-Z15ER4"
   }
 }
