@@ -18,6 +18,7 @@ const props = defineProps<{
   phase: Phase;
   readyForBaseline: boolean;
   missed: WorkoutId | null;
+  skippedDates: Set<string>;
   restMinutes: number | null;
   session: Session | null;
   completed: Session | null;
@@ -28,6 +29,7 @@ const emit = defineEmits<{
   date: [value: string];
   workout: [value: WorkoutId | null];
   start: [];
+  skip: [];
   swap: [exerciseId: string];
   supplements: [];
   history: [];
@@ -55,6 +57,7 @@ const muscleFocus = computed(() => ({
 }));
 const progress = computed(() => (shown.value ? sessionProgress(shown.value) : null));
 const done = computed(() => !props.session && props.completed !== null);
+const skipped = computed(() => props.skippedDates.has(props.date));
 const future = computed(() => props.date > props.today);
 // Swaps live on today's workout, so only before its sets are logged and never on a preview.
 function canSwap(exerciseId: string) {
@@ -86,7 +89,13 @@ function chooseWorkout(event: Event) {
 </script>
 
 <template>
-  <WeekStrip :date="date" :today="today" :done-dates="doneDates" @date="emit('date', $event)" />
+  <WeekStrip
+    :date="date"
+    :today="today"
+    :done-dates="doneDates"
+    :skipped-dates="skippedDates"
+    @date="emit('date', $event)"
+  />
 
   <section class="workout-hero">
     <div class="flex flex-col gap-3">
@@ -160,15 +169,40 @@ function chooseWorkout(event: Event) {
           Train this session again
         </Button>
       </template>
-      <Button
-        v-else-if="workout"
-        size="lg"
-        class="hero-action w-full justify-between px-5 text-sm font-bold"
-        :disabled="busy || future"
-        @click="emit('start')"
+      <p
+        v-else-if="workout && skipped && !session"
+        class="text-muted-foreground flex min-h-11 items-center justify-center gap-1 text-sm"
       >
-        {{ session ? 'Resume workout' : 'Start workout' }}<ArrowRight class="size-5" />
-      </Button>
+        Skipped {{ date === today ? 'today' : 'this day' }} ·
+        <Button
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-sm"
+          :disabled="busy"
+          @click="emit('skip')"
+          >Undo</Button
+        >
+      </p>
+      <template v-else-if="workout">
+        <Button
+          size="lg"
+          class="hero-action w-full justify-between px-5 text-sm font-bold"
+          :disabled="busy || future"
+          @click="emit('start')"
+        >
+          {{ session ? 'Resume workout' : 'Start workout' }}<ArrowRight class="size-5" />
+        </Button>
+        <!-- Deliberately quiet: an escape hatch, not a suggestion. -->
+        <button
+          v-if="!session && !future"
+          type="button"
+          class="text-muted-foreground/70 hover:text-foreground mx-auto -mt-2 min-h-11 px-3 text-xs"
+          :disabled="busy"
+          @click="emit('skip')"
+        >
+          Skip {{ date === today ? 'today' : 'this day' }}
+        </button>
+      </template>
       <Button
         v-else
         size="lg"

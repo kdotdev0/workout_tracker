@@ -511,5 +511,7 @@ describe('forgotten and missed workouts', () => {
     // Started on Wednesday: Monday and Tuesday were before the app.
     const upperB = finishSession(logged('upperB', '2026-11-25', '2026-11-25T18:00:00.000Z'));
     expect(missedWorkout([upperB], '2026-11-26')).toBeNull();
+    // A deliberately skipped day is not offered again.
+    expect(missedWorkout([upperA], '2026-11-18', ['2026-11-17'])).toBeNull();
   });
 });

@@ -163,8 +163,12 @@ export function finishForgotten(sessions: readonly Session[], now = Date.now()) 
   return { sessions: next, finished };
 }
 
-/** The first scheduled workout earlier this week, since you started, not finished this week. */
-export function missedWorkout(sessions: readonly Session[], date: string): WorkoutId | null {
+/** The first scheduled workout earlier this week, since you started, not finished or skipped. */
+export function missedWorkout(
+  sessions: readonly Session[],
+  date: string,
+  skipped: readonly string[] = [],
+): WorkoutId | null {
   const started = sessions.map((session) => session.date).sort()[0];
   if (!started) return null;
   const week = weekFor(date);
@@ -175,7 +179,7 @@ export function missedWorkout(sessions: readonly Session[], date: string): Worko
   );
   return (
     week
-      .filter((day) => day >= started && day < date)
+      .filter((day) => day >= started && day < date && !skipped.includes(day))
       .map(workoutForDate)
       .find((id) => id !== null && !done.has(id)) ?? null
   );

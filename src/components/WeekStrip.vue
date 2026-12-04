@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Check, ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus } from '@lucide/vue';
 import { formatDate, shiftDate, weekFor } from '@/domain/dates';
 import { workoutForDate, workouts } from '@/domain/programme';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const props = defineProps<{ date: string; today: string; doneDates: Set<string> }>();
+const props = defineProps<{
+  date: string;
+  today: string;
+  doneDates: Set<string>;
+  skippedDates?: Set<string>;
+}>();
 const emit = defineEmits<{ date: [value: string] }>();
 
 const days = computed(() =>
@@ -17,6 +22,7 @@ const days = computed(() =>
       selected: day === props.date,
       today: day === props.today,
       done: props.doneDates.has(day),
+      skipped: !!props.skippedDates?.has(day),
       workout: workout ? workouts[workout].name : null,
     };
   }),
@@ -72,7 +78,7 @@ const days = computed(() =>
         v-for="item in days"
         :key="item.day"
         :aria-pressed="item.selected"
-        :aria-label="`${formatDate(item.day, { weekday: 'long', day: 'numeric', month: 'long' })}${item.workout ? `, ${item.workout}` : ', rest day'}${item.done ? ', completed' : ''}`"
+        :aria-label="`${formatDate(item.day, { weekday: 'long', day: 'numeric', month: 'long' })}${item.workout ? `, ${item.workout}` : ', rest day'}${item.done ? ', completed' : item.skipped ? ', skipped' : ''}`"
         :class="
           cn(
             'flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border border-transparent text-xs transition-colors',
@@ -93,6 +99,7 @@ const days = computed(() =>
           Number(item.day.slice(-2))
         }}</strong>
         <Check v-if="item.done" class="text-success size-3.5" />
+        <Minus v-else-if="item.skipped" class="text-muted-foreground size-3.5" />
         <span
           v-else
           :class="

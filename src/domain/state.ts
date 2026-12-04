@@ -150,6 +150,8 @@ export const stateSchema = z
         entries: z.array(pushupSchema).max(100000),
       })
       .default({ startDate: null, dailyTarget: 100, entries: [] }),
+    // Days the user chose not to train. Older saves have none.
+    skipped: z.array(date).max(10000).default([]),
     // Retired body-weight log: accepted from saves made while it existed, then dropped.
     bodyWeights: z
       .unknown()
@@ -202,6 +204,7 @@ export function emptyState(): AppState {
     sessions: [],
     intakes: [],
     pushups: { startDate: null, dailyTarget: 100, entries: [] },
+    skipped: [],
     timer: null,
   };
 }

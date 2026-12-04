@@ -678,6 +678,23 @@ describe('working app integration', () => {
     expect(wrapper.text()).toContain('Settings & data');
   });
 
+  it('skips a training day quietly, marks it in the week and undoes it', async () => {
+    vi.setSystemTime(new Date(2026, 10, 16, 9)); // Monday, Upper A
+    const wrapper = await app();
+    await button(wrapper, 'Skip today').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Skipped today'));
+    expect(wrapper.findAll('button').some((entry) => entry.text().includes('Start workout'))).toBe(
+      false,
+    );
+    expect(wrapper.find('[aria-label*="16 November"]').attributes('aria-label')).toContain(
+      'skipped',
+    );
+    expect((await savedData()).skipped).toEqual(['2026-11-16']);
+    await button(wrapper, 'Undo').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Start workout'));
+    expect((await savedData()).skipped).toEqual([]);
+  });
+
   it('offers a workout missed earlier this week and switches to it in one tap', async () => {
     const upperA = startSession('upperA', '2026-11-16', 'intro');
     const done = finishSession(

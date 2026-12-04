@@ -71,10 +71,11 @@ export function useTrainingApp() {
     return first !== undefined && today.value >= shiftDate(first, 14) && finished >= 6;
   });
   // Today only, before anything is logged: offer a workout skipped earlier this week.
+  const skippedDates = computed(() => new Set(state.value.skipped));
   const missed = computed(() => {
-    if (date.value !== today.value) return null;
+    if (date.value !== today.value || skippedDates.value.has(date.value)) return null;
     if (state.value.sessions.some((session) => session.date === date.value)) return null;
-    const id = missedWorkout(state.value.sessions, date.value);
+    const id = missedWorkout(state.value.sessions, date.value, state.value.skipped);
     return id === workoutId.value ? null : id;
   });
   let hideMessage: ReturnType<typeof setTimeout> | undefined;
@@ -149,6 +150,17 @@ export function useTrainingApp() {
     sessionId.value = id;
     view.value = 'session';
   }
+  async function toggleSkip() {
+    const day = date.value;
+    const undo = skippedDates.value.has(day);
+    if (
+      await update((current) => ({
+        ...current,
+        skipped: undo ? current.skipped.filter((item) => item !== day) : [...current.skipped, day],
+      }))
+    )
+      notify(undo ? 'Skip undone.' : 'Day skipped. Rest well.');
+  }
   async function saveSettings(settings: AppState['settings']) {
     // An untouched draft follows a phase change; drafts with logged sets keep their targets.
     const stale = (session: Session) =>
@@ -185,6 +197,8 @@ export function useTrainingApp() {
     currentSession,
     readyForBaseline,
     missed,
+    skippedDates,
+    toggleSkip,
     message,
     dismissMessage,
     celebrating,
