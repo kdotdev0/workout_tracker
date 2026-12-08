@@ -152,6 +152,8 @@ export const stateSchema = z
       .default({ startDate: null, dailyTarget: 100, entries: [] }),
     // Days the user chose not to train. Older saves have none.
     skipped: z.array(date).max(10000).default([]),
+    // When a backup was last downloaded on this device. Older saves have none.
+    lastBackupAt: timestamp.nullable().default(null),
     // Retired body-weight log: accepted from saves made while it existed, then dropped.
     bodyWeights: z
       .unknown()
@@ -205,8 +207,22 @@ export function emptyState(): AppState {
     intakes: [],
     pushups: { startDate: null, dailyTarget: 100, entries: [] },
     skipped: [],
+    lastBackupAt: null,
     timer: null,
   };
+}
+
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+/** Days since the last backup once a finished workout isn't in one and a week has passed. */
+export function backupDue(state: AppState, now = Date.now()): number | 'never' | null {
+  const last = state.lastBackupAt ? Date.parse(state.lastBackupAt) : null;
+  const unsaved = state.sessions.some(
+    (session) => session.completedAt && (last === null || Date.parse(session.completedAt) > last),
+  );
+  if (!unsaved) return null;
+  if (last === null) return 'never';
+  return now - last >= WEEK ? Math.floor((now - last) / (WEEK / 7)) : null;
 }
 
 export const MAX_BACKUP_BYTES = 50_000_000;

@@ -19,6 +19,7 @@ const props = defineProps<{
   readyForBaseline: boolean;
   missed: WorkoutId | null;
   skippedDates: Set<string>;
+  backupDays: number | 'never' | null;
   restMinutes: number | null;
   session: Session | null;
   completed: Session | null;
@@ -134,6 +135,15 @@ function chooseWorkout(event: Event) {
         You missed {{ workouts[missed].name }} this week.
         <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('workout', missed)"
           >Do it today</Button
+        >
+      </p>
+      <p
+        v-if="backupDays !== null"
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        {{ backupDays === 'never' ? 'No backup yet.' : `Last backup ${backupDays} days ago.` }}
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('settings')"
+          >Back up now</Button
         >
       </p>
       <p

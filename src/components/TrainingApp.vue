@@ -107,6 +107,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
           :ready-for-baseline="app.readyForBaseline.value"
           :missed="app.missed.value"
           :skipped-dates="app.skippedDates.value"
+          :backup-days="app.backupDays.value"
           :rest-minutes="state.settings.restMinutes"
           :session="app.draft.value"
           :completed="app.completed.value"
@@ -174,6 +175,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
           :busy="busy"
           @settings="app.saveSettings"
           @restore="app.restore"
+          @backup="app.markBackedUp"
         />
       </template>
 

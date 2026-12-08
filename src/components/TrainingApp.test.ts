@@ -695,6 +695,34 @@ describe('working app integration', () => {
     expect((await savedData()).skipped).toEqual([]);
   });
 
+  it('nudges for a backup after a finished workout and clears once downloaded', async () => {
+    const upperA = startSession('upperA', '2026-11-16', 'intro');
+    const done = finishSession(
+      recordSet(upperA, upperA.exercises[0]!.exercise.id, {
+        index: 1,
+        load: 20,
+        reps: 6,
+        effort: 3,
+        loggedAt: '2026-11-16T18:00:00.000Z',
+      }),
+    );
+    const database = await openDB(databaseName, 1, {
+      upgrade: (entry) => entry.createObjectStore('records'),
+    });
+    await database.put('records', { ...emptyState(), sessions: [done] }, 'state');
+    database.close();
+    URL.createObjectURL = () => 'blob:backup';
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const wrapper = await app();
+    expect(wrapper.text()).toContain('No backup yet.');
+    await button(wrapper, 'Back up now').trigger('click');
+    await button(wrapper, 'Download JSON backup').trigger('click');
+    await vi.waitFor(async () => expect((await savedData()).lastBackupAt).not.toBeNull());
+    await wrapper.get('nav button').trigger('click');
+    expect(wrapper.text()).not.toContain('No backup yet.');
+  });
+
   it('offers a workout missed earlier this week and switches to it in one tap', async () => {
     const upperA = startSession('upperA', '2026-11-16', 'intro');
     const done = finishSession(

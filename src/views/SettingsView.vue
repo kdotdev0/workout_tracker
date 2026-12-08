@@ -13,6 +13,7 @@ const props = defineProps<{ state: AppState; busy: boolean }>();
 const emit = defineEmits<{
   settings: [settings: AppState['settings']];
   restore: [data: AppState];
+  backup: [];
 }>();
 const name = shallowRef('');
 const calories = shallowRef<string | number>('');
@@ -164,7 +165,12 @@ function save() {
     </CardContent>
   </Card>
 
-  <BackupCard :state="state" :busy="busy" @restore="emit('restore', $event)" />
+  <BackupCard
+    :state="state"
+    :busy="busy"
+    @restore="emit('restore', $event)"
+    @exported="emit('backup')"
+  />
 
   <Card class="gap-3 py-5">
     <CardHeader class="px-5">

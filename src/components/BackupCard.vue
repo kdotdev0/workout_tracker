@@ -15,7 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
 const props = defineProps<{ state: AppState; busy: boolean }>();
-const emit = defineEmits<{ restore: [data: AppState] }>();
+const emit = defineEmits<{ restore: [data: AppState]; exported: [] }>();
 const error = shallowRef('');
 const pending = shallowRef<Backup | null>(null);
 const accepted = shallowRef(false);
@@ -32,6 +32,7 @@ function download() {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     exported.value = true;
+    emit('exported');
   } catch {
     error.value = 'Backup could not be prepared. Your saved data was not changed.';
   }
@@ -104,7 +105,7 @@ async function readFile(event: Event) {
           variant="destructive"
           size="lg"
           :disabled="!accepted || busy"
-          @click="emit('restore', pending.data)"
+          @click="emit('restore', { ...pending.data, lastBackupAt: pending.exportedAt })"
           >Replace with this backup</Button
         >
         <Button variant="ghost" @click="pending = null">Cancel restore</Button>

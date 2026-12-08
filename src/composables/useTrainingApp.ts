@@ -5,7 +5,7 @@ import { workoutForDate } from '../domain/programme';
 import type { WorkoutId } from '../domain/programme-types';
 import { finishForgotten, isUntouchedSession, missedWorkout } from '../domain/sessions';
 import { workouts as programme } from '../domain/programme';
-import type { AppState, Session } from '../domain/state';
+import { backupDue, type AppState, type Session } from '../domain/state';
 import { usePushups } from './usePushups';
 import { useRestTimer } from './useRestTimer';
 import { useTrainingStore } from './useTrainingStore';
@@ -78,6 +78,8 @@ export function useTrainingApp() {
     const id = missedWorkout(state.value.sessions, date.value, state.value.skipped);
     return id === workoutId.value ? null : id;
   });
+  // Re-checked each calendar day; a quiet nudge on the plan, not a blocker.
+  const backupDays = computed(() => (today.value ? backupDue(state.value) : null));
   let hideMessage: ReturnType<typeof setTimeout> | undefined;
   /** Shows a short confirmation toast that hides itself. */
   function notify(text: string) {
@@ -161,6 +163,9 @@ export function useTrainingApp() {
     )
       notify(undo ? 'Skip undone.' : 'Day skipped. Rest well.');
   }
+  async function markBackedUp() {
+    await update((current) => ({ ...current, lastBackupAt: new Date().toISOString() }));
+  }
   async function saveSettings(settings: AppState['settings']) {
     // An untouched draft follows a phase change; drafts with logged sets keep their targets.
     const stale = (session: Session) =>
@@ -199,6 +204,8 @@ export function useTrainingApp() {
     missed,
     skippedDates,
     toggleSkip,
+    backupDays,
+    markBackedUp,
     message,
     dismissMessage,
     celebrating,
