@@ -6,11 +6,14 @@ import { isForearmExercise } from '@/domain/programme';
 import { restFor } from '@/domain/sessions';
 import ExerciseGuide from '@/components/ExerciseGuide.vue';
 import ExerciseIcon from '@/components/ExerciseIcon.vue';
+import ExerciseTrend from '@/components/ExerciseTrend.vue';
+import type { Session } from '@/domain/state';
 
 const props = defineProps<{
   exercises: Exercise[];
   restMinutes: number | null;
   swappableIds: Set<string>;
+  sessions: Session[];
 }>();
 const emit = defineEmits<{ swap: [exerciseId: string] }>();
 
@@ -99,7 +102,8 @@ const groups = computed<ExerciseGroup[]>(() => {
                 />
               </span>
             </summary>
-            <div class="border-t pt-4">
+            <div class="flex flex-col gap-4 border-t pt-4">
+              <ExerciseTrend :sessions="sessions" :exercise-id="exercise.id" />
               <ExerciseGuide
                 :exercise="exercise"
                 :swappable="swappableIds.has(exercise.id)"
@@ -112,7 +116,7 @@ const groups = computed<ExerciseGroup[]>(() => {
     </div>
 
     <p class="text-muted-foreground text-xs leading-5">
-      Tap an exercise for its demonstration, setup and form checks.
+      Tap an exercise for your progress, its demonstration and form checks.
     </p>
   </section>
 </template>

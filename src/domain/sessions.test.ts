@@ -6,6 +6,7 @@ import { MAX_BACKUP_BYTES, emptyState, encodeBackup, parseBackup, sessionSchema 
 import {
   bestSet,
   alternativeOf,
+  exerciseTrend,
   finishSession,
   finishForgotten,
   improvedExercises,
@@ -513,5 +514,32 @@ describe('forgotten and missed workouts', () => {
     expect(missedWorkout([upperB], '2026-11-26')).toBeNull();
     // A deliberately skipped day is not offered again.
     expect(missedWorkout([upperA], '2026-11-18', ['2026-11-17'])).toBeNull();
+  });
+
+  it('charts the strongest set of each finished session, oldest first', () => {
+    const logged = (date: string, sets: [number, number][]) => {
+      let session = startSession('upperA', date, 'intro');
+      const id = session.exercises[0]!.exercise.id;
+      sets.forEach(([load, reps], index) => {
+        session = recordSet(session, id, { ...set(index + 1), load, reps });
+      });
+      return { id, session };
+    };
+    const { id, session: first } = logged('2026-11-02', [
+      [20, 8],
+      [20, 7],
+    ]);
+    // Same load, more reps still counts as stronger; an open session is left out.
+    const second = logged('2026-11-09', [
+      [22.5, 5],
+      [20, 10],
+    ]).session;
+    const open = logged('2026-11-16', [[30, 8]]).session;
+    const trend = exerciseTrend([finishSession(second), open, finishSession(first)], id);
+    expect(trend.map((point) => [point.date, shortSet(point.best)])).toEqual([
+      ['2026-11-02', '20 kg × 8'],
+      ['2026-11-09', '20 kg × 10'],
+    ]);
+    expect(trend[1]!.value).toBeGreaterThan(trend[0]!.value);
   });
 });

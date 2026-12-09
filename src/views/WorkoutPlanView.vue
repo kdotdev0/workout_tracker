@@ -25,6 +25,7 @@ const props = defineProps<{
   completed: Session | null;
   doneDates: Set<string>;
   busy: boolean;
+  sessions: Session[];
 }>();
 const emit = defineEmits<{
   date: [value: string];
@@ -267,6 +268,7 @@ function chooseWorkout(event: Event) {
         :exercises="exercises"
         :rest-minutes="restMinutes"
         :swappable-ids="swappableIds"
+        :sessions="sessions"
         @swap="emit('swap', $event)"
       />
 

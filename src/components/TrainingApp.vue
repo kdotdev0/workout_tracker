@@ -108,6 +108,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
           :missed="app.missed.value"
           :skipped-dates="app.skippedDates.value"
           :backup-days="app.backupDays.value"
+          :sessions="state.sessions"
           :rest-minutes="state.settings.restMinutes"
           :session="app.draft.value"
           :completed="app.completed.value"

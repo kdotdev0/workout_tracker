@@ -14,6 +14,7 @@ import type { Session, SetLog } from '@/domain/state';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import ExerciseGuide from '@/components/ExerciseGuide.vue';
+import ExerciseTrend from '@/components/ExerciseTrend.vue';
 import SetForm from './SetForm.vue';
 
 const props = defineProps<{
@@ -126,6 +127,7 @@ watch(
           {{ previousSummary }}
         </p>
         <p v-else class="text-muted-foreground">No previous completed entries for this movement.</p>
+        <ExerciseTrend :sessions="history" :exercise-id="exercise.id" class="my-2" />
         <div v-if="target" class="mt-1 flex items-start gap-1.5">
           <TrendingUp
             :class="

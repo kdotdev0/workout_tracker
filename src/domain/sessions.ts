@@ -197,14 +197,13 @@ export function sessionProgress(session: Session): { done: number; total: number
   };
 }
 
-/** Completed earlier sessions with sets for this exercise, newest first. */
-function exposures(sessions: readonly Session[], session: Session, exerciseId: string) {
+/** Completed sessions with sets for this exercise, newest first; only earlier ones given a session. */
+function exposures(sessions: readonly Session[], exerciseId: string, session?: Session) {
   return sessions
     .filter(
       (candidate) =>
-        candidate.id !== session.id &&
         candidate.status === 'completed' &&
-        candidate.date <= session.date,
+        (!session || (candidate.id !== session.id && candidate.date <= session.date)),
     )
     .sort(
       (first, second) =>
@@ -225,7 +224,7 @@ export function previousPerformance(
   session: Session,
   exerciseId: string,
 ) {
-  return exposures(sessions, session, exerciseId)[0] ?? null;
+  return exposures(sessions, exerciseId, session)[0] ?? null;
 }
 
 const nextStep: Record<Exercise['loadKind'], string> = {
@@ -275,7 +274,7 @@ export function nextTarget(
   session: Session,
   exercise: Exercise,
 ): ProgressionTarget {
-  const [last, middle, oldest] = exposures(sessions, session, exercise.id);
+  const [last, middle, oldest] = exposures(sessions, exercise.id, session);
   const unit = exercise.unit === 'seconds' ? 'seconds' : exercise.unit;
   const reserveLabel =
     exercise.targetRir + (exercise.unit === 'seconds' ? ' seconds in reserve' : ' RIR');
@@ -349,6 +348,20 @@ export function nextTarget(
       '.';
   }
   return { ready, stalled, load: null, text };
+}
+
+// Estimated one-rep max (Epley) so more reps at the same load also count; reps alone without load.
+const strength = (log: SetLog) => (log.load === null ? log.reps : log.load * (1 + log.reps / 30));
+
+/** The strongest set of each of the last `limit` completed sessions, oldest first. */
+export function exerciseTrend(sessions: readonly Session[], exerciseId: string, limit = 12) {
+  return exposures(sessions, exerciseId)
+    .slice(0, limit)
+    .reverse()
+    .map(({ date, logs }) => {
+      const best = logs.reduce((top, log) => (strength(log) > strength(top) ? log : top));
+      return { date, best, value: strength(best) };
+    });
 }
 
 /** Top set: heaviest load, then most reps. Bodyweight sets compare on reps alone. */
