@@ -1,8 +1,8 @@
-import { getExercises, workoutForDate } from './programme';
-import { weekFor } from './dates';
+import { getExercises, workoutForDate, workouts } from './programme';
+import { shiftDate, weekFor } from './dates';
 import type { Phase, WorkoutId } from './programme-types';
 import type { Exercise } from './programme-types';
-import { sessionSchema, setSchema, type Session, type SetLog } from './state';
+import { sessionSchema, setSchema, type AppState, type Session, type SetLog } from './state';
 import { canonicalExerciseId, LEGACY_ALTERNATIVE_SUFFIX } from './exercise-identity';
 import { formatPrescription } from './prescriptions';
 
@@ -11,8 +11,14 @@ export function isUntouchedSession(session: Session): boolean {
   return session.status === 'active' && session.exercises.every((entry) => entry.logs.length === 0);
 }
 
-export function startSession(workoutId: WorkoutId, date: string, phase: Phase): Session {
+export function startSession(
+  workoutId: WorkoutId,
+  date: string,
+  phase: Phase,
+  light = false,
+): Session {
   return sessionSchema.parse({
+    ...(light && { light: true }),
     id: crypto.randomUUID(),
     date,
     workoutId,
@@ -20,7 +26,7 @@ export function startSession(workoutId: WorkoutId, date: string, phase: Phase): 
     startedAt: new Date().toISOString(),
     completedAt: null,
     status: 'active',
-    exercises: getExercises(workoutId, phase).map((exercise) => ({ exercise, logs: [] })),
+    exercises: getExercises(workoutId, phase, light).map((exercise) => ({ exercise, logs: [] })),
   });
 }
 
@@ -203,6 +209,7 @@ function exposures(sessions: readonly Session[], exerciseId: string, session?: S
     .filter(
       (candidate) =>
         candidate.status === 'completed' &&
+        !candidate.light &&
         (!session || (candidate.id !== session.id && candidate.date <= session.date)),
     )
     .sort(
@@ -271,7 +278,7 @@ export function improvedExercises(sessions: readonly Session[], session: Session
  */
 export function nextTarget(
   sessions: readonly Session[],
-  session: Session,
+  session: Session | undefined,
   exercise: Exercise,
 ): ProgressionTarget {
   const [last, middle, oldest] = exposures(sessions, exercise.id, session);
@@ -362,6 +369,42 @@ export function exerciseTrend(sessions: readonly Session[], exerciseId: string, 
       const best = logs.reduce((top, log) => (strength(log) > strength(top) ? log : top));
       return { date, best, value: strength(best) };
     });
+}
+
+/** Start day of the lighter week covering `date`, if any. Each one lasts seven days. */
+export function lighterWeekOf(starts: readonly string[], date: string): string | null {
+  return starts.find((start) => start <= date && date < shiftDate(start, 7)) ?? null;
+}
+
+/**
+ * Suggest a lighter week after six weeks of training, or after three if three or more
+ * lifts have stalled. Counted from the first workout or the end of the last lighter week.
+ */
+export function lighterWeekDue(
+  state: AppState,
+  today: string,
+): { reason: 'weeks' } | { reason: 'stalled'; count: number } | null {
+  if (lighterWeekOf(state.lighterWeeks, today)) return null;
+  if (state.lighterSnoozedUntil && today < state.lighterSnoozedUntil) return null;
+  const last = state.lighterWeeks.toSorted().at(-1);
+  const since =
+    (last && shiftDate(last, 7)) ??
+    state.sessions
+      .filter((session) => session.status === 'completed')
+      .map((session) => session.date)
+      .sort()[0];
+  if (!since) return null;
+  if (shiftDate(since, 42) <= today) return { reason: 'weeks' };
+  if (shiftDate(since, 21) > today) return null;
+  const exercises = new Map(
+    (Object.keys(workouts) as WorkoutId[])
+      .flatMap((id) => getExercises(id, state.settings.phase))
+      .map((exercise) => [exercise.id, exercise]),
+  );
+  const count = [...exercises.values()].filter(
+    (exercise) => nextTarget(state.sessions, undefined, exercise).stalled,
+  ).length;
+  return count >= 3 ? { reason: 'stalled', count } : null;
 }
 
 /** Top set: heaviest load, then most reps. Bodyweight sets compare on reps alone. */

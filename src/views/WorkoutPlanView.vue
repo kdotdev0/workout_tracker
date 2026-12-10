@@ -5,6 +5,7 @@ import { getExercises, workouts } from '@/domain/programme';
 import type { Phase, WorkoutId } from '@/domain/programme-types';
 import type { Session } from '@/domain/state';
 import { restFor, sessionProgress } from '@/domain/sessions';
+import { formatDate, shiftDate } from '@/domain/dates';
 import { Button } from '@/components/ui/button';
 import ExerciseProgress from '@/components/session/ExerciseProgress.vue';
 import WorkoutExerciseList from '@/components/plan/WorkoutExerciseList.vue';
@@ -26,6 +27,8 @@ const props = defineProps<{
   doneDates: Set<string>;
   busy: boolean;
   sessions: Session[];
+  lighterStart: string | null;
+  lighterDue: { reason: 'weeks' } | { reason: 'stalled'; count: number } | null;
 }>();
 const emit = defineEmits<{
   date: [value: string];
@@ -36,6 +39,9 @@ const emit = defineEmits<{
   supplements: [];
   history: [];
   settings: [];
+  lighterStart: [];
+  lighterEnd: [];
+  lighterSnooze: [];
 }>();
 
 const workout = computed(() => (props.workoutId ? workouts[props.workoutId] : null));
@@ -44,8 +50,18 @@ const shown = computed(() => props.session ?? props.completed);
 const exercises = computed(
   () =>
     shown.value?.exercises.map((entry) => entry.exercise) ??
-    (props.workoutId ? getExercises(props.workoutId, props.phase) : []),
+    (props.workoutId ? getExercises(props.workoutId, props.phase, !!props.lighterStart) : []),
 );
+const lighterEnd = computed(
+  () =>
+    props.lighterStart &&
+    formatDate(shiftDate(props.lighterStart, 6), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }),
+);
+const light = computed(() => (shown.value ? !!shown.value.light : !!props.lighterStart));
 const totalSets = computed(() => exercises.value.reduce((sum, exercise) => sum + exercise.sets, 0));
 const activePhase = computed(() => shown.value?.phase ?? props.phase);
 const warmup = computed(() =>
@@ -119,8 +135,8 @@ function chooseWorkout(event: Event) {
         <p class="text-muted-foreground text-xs">
           {{
             activePhase === 'intro'
-              ? 'Introduction · 2 sets, 3 RIR'
-              : 'Full baseline · exercise-specific RIR'
+              ? `Introduction · ${light ? '1 set' : '2 sets'}, 3 RIR`
+              : `Full baseline · ${light ? 'half the sets, ' : ''}exercise-specific RIR`
           }}
         </p>
       </template>
@@ -136,6 +152,42 @@ function chooseWorkout(event: Event) {
         You missed {{ workouts[missed].name }} this week.
         <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('workout', missed)"
           >Do it today</Button
+        >
+      </p>
+      <p
+        v-if="lighterStart"
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        Lighter week until {{ lighterEnd }}. Same weights, half the sets.
+        <Button
+          v-if="date === today"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-xs"
+          @click="emit('lighterEnd')"
+          >End early</Button
+        >
+      </p>
+      <p
+        v-else-if="lighterDue"
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        {{
+          lighterDue.reason === 'weeks'
+            ? 'Six weeks of steady training.'
+            : `${lighterDue.count} lifts have stopped improving.`
+        }}
+        A lighter week helps you recover.
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('lighterStart')"
+          >Start lighter week</Button
+        >
+        <span aria-hidden="true">·</span>
+        <Button
+          variant="link"
+          size="sm"
+          class="text-muted-foreground h-auto p-0 text-xs"
+          @click="emit('lighterSnooze')"
+          >Not now</Button
         >
       </p>
       <p

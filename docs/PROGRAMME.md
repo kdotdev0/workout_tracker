@@ -170,6 +170,7 @@ No unverified ankle cuff, rope, calf platform, assisted-pull-up machine or leg p
 8. **Bodyweight work:** improve clean reps and pelvic control first. A harder lever or version changes the comparison; use a consistent version when judging progress.
 9. **Review every two weeks during an eight-week block:** check comparable performance, effort, setup and recovery. A three-exposure flag is a performance check, not proof of a physiological plateau or an automatic deload instruction.
 10. **Count extra work:** demanding daily push-ups add pressing work; do not treat them as unlimited bonus volume.
+11. **Lighter week, offered, never forced:** after six weeks of training, or after three weeks with three or more lifts flagged as stalled, the plan offers a seven-day lighter week: same loads, half the working sets (rounded up). It is counted from the first workout or the end of the last lighter week, and "Not now" hides it for seven days. Lighter sessions are kept out of targets, stall flags and progress charts.
 
 ## Research sources
 

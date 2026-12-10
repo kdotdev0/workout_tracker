@@ -723,6 +723,40 @@ describe('working app integration', () => {
     expect(wrapper.text()).not.toContain('No backup yet.');
   });
 
+  it('suggests a lighter week after six weeks and starts it with half the sets', async () => {
+    const upperA = startSession('upperA', '2026-11-02', 'intro');
+    const done = finishSession(
+      recordSet(upperA, upperA.exercises[0]!.exercise.id, {
+        index: 1,
+        load: 20,
+        reps: 6,
+        effort: 3,
+        loggedAt: '2026-11-02T18:00:00.000Z',
+      }),
+    );
+    const database = await openDB(databaseName, 1, {
+      upgrade: (entry) => entry.createObjectStore('records'),
+    });
+    await database.put(
+      'records',
+      { ...emptyState(), sessions: [done], lastBackupAt: '2026-12-14T08:00:00.000Z' },
+      'state',
+    );
+    database.close();
+    vi.setSystemTime(new Date(2026, 11, 14, 9)); // Monday, Upper A, six weeks later
+    const wrapper = await app();
+    expect(wrapper.text()).toContain('Six weeks of steady training.');
+    await button(wrapper, 'Start lighter week').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Lighter week until Sun 20 Dec.'));
+    expect(wrapper.text()).toContain('1 × 5–8');
+    expect(wrapper.text()).toContain('Introduction · 1 set, 3 RIR');
+    expect((await savedData()).lighterWeeks).toEqual(['2026-12-14']);
+    await begin(wrapper, '2026-12-14');
+    const session = (await savedData()).sessions.find((item) => item.status === 'active')!;
+    expect(session.light).toBe(true);
+    expect(session.exercises.every((entry) => entry.exercise.sets === 1)).toBe(true);
+  });
+
   it('offers a workout missed earlier this week and switches to it in one tap', async () => {
     const upperA = startSession('upperA', '2026-11-16', 'intro');
     const done = finishSession(

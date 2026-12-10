@@ -1,6 +1,7 @@
 import type { Ref } from 'vue';
 import { localDate } from '@/domain/dates';
 import {
+  lighterWeekOf,
   finishSession,
   isExerciseComplete,
   isUntouchedSession,
@@ -40,7 +41,12 @@ export function useWorkoutSessions({
       open(draft.value.id);
       return draft.value.id;
     }
-    const session = startSession(workoutId.value, date.value, state.value.settings.phase);
+    const session = startSession(
+      workoutId.value,
+      date.value,
+      state.value.settings.phase,
+      !!lighterWeekOf(state.value.lighterWeeks, date.value),
+    );
     // Switching workouts drops an untouched draft for this day instead of leaving it behind.
     const saved = await update((current) => ({
       ...current,

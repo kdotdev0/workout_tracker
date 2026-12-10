@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getExercises, workouts } from './programme';
+import { shiftDate } from './dates';
 import legacySessions from './__fixtures__/legacy-programme-sessions.json';
 import type { WorkoutId } from './programme-types';
 import { MAX_BACKUP_BYTES, emptyState, encodeBackup, parseBackup, sessionSchema } from './state';
@@ -7,6 +8,7 @@ import {
   bestSet,
   alternativeOf,
   exerciseTrend,
+  lighterWeekDue,
   finishSession,
   finishForgotten,
   improvedExercises,
@@ -541,5 +543,70 @@ describe('forgotten and missed workouts', () => {
       ['2026-11-09', '20 kg × 10'],
     ]);
     expect(trend[1]!.value).toBeGreaterThan(trend[0]!.value);
+  });
+
+  describe('lighter week', () => {
+    // Upper A once a week, the same 20 kg × 6 on its first three loaded lifts: no progress.
+    function flatWeeks(dates: string[], light = false) {
+      return dates.map((date) => {
+        let session = startSession('upperA', date, 'intro', light);
+        const loaded = session.exercises.filter(
+          (entry) => entry.exercise.loadKind !== 'bodyweight',
+        );
+        for (const entry of loaded.slice(0, 3))
+          session = recordSet(session, entry.exercise.id, { ...set(), reps: 6 });
+        return finishSession(session);
+      });
+    }
+
+    it('halves the sets at the same prescription, and marks the session', () => {
+      const full = getExercises('upperA', 'baseline');
+      const light = getExercises('upperA', 'baseline', true);
+      expect(light.map((exercise) => exercise.sets)).toEqual(
+        full.map((exercise) => Math.ceil(exercise.sets / 2)),
+      );
+      expect(light[0]!.min).toBe(full[0]!.min);
+      expect(light[0]!.alternative.prescription).toMatch(new RegExp(`^${light[0]!.sets} × `));
+      expect(getExercises('upperA', 'intro', true).every((exercise) => exercise.sets === 1)).toBe(
+        true,
+      );
+      expect(startSession('upperA', '2026-11-02', 'intro', true).light).toBe(true);
+      expect('light' in startSession('upperA', '2026-11-02', 'intro')).toBe(false);
+    });
+
+    it('keeps lighter sessions out of targets and progress', () => {
+      const [normal] = flatWeeks(['2026-11-02']);
+      const [light] = flatWeeks(['2026-11-09'], true);
+      const next = startSession('upperA', '2026-11-16', 'intro');
+      const id = next.exercises[0]!.exercise.id;
+      expect(previousPerformance([normal!, light!], next, id)?.date).toBe('2026-11-02');
+      expect(exerciseTrend([normal!, light!], id)).toHaveLength(1);
+    });
+
+    it('suggests one after six weeks, or three weeks with three stalled lifts', () => {
+      const state = { ...emptyState(), sessions: flatWeeks(['2026-11-02']) };
+      expect(lighterWeekDue(state, '2026-12-13')).toBeNull();
+      expect(lighterWeekDue(state, '2026-12-14')).toEqual({ reason: 'weeks' });
+
+      const stalled = {
+        ...emptyState(),
+        sessions: flatWeeks(['2026-11-02', '2026-11-09', '2026-11-16']),
+      };
+      expect(lighterWeekDue(stalled, '2026-11-22')).toBeNull();
+      expect(lighterWeekDue(stalled, '2026-11-23')).toEqual({ reason: 'stalled', count: 3 });
+    });
+
+    it('waits while one runs, after "Not now", and counts again from its end', () => {
+      const state = { ...emptyState(), sessions: flatWeeks(['2026-11-02']) };
+      const today = '2026-12-14';
+      expect(lighterWeekDue({ ...state, lighterWeeks: [today] }, shiftDate(today, 6))).toBeNull();
+      expect(lighterWeekDue({ ...state, lighterWeeks: [today] }, shiftDate(today, 48))).toBeNull();
+      expect(lighterWeekDue({ ...state, lighterWeeks: [today] }, shiftDate(today, 49))).toEqual({
+        reason: 'weeks',
+      });
+      const snoozed = { ...state, lighterSnoozedUntil: shiftDate(today, 7) };
+      expect(lighterWeekDue(snoozed, shiftDate(today, 6))).toBeNull();
+      expect(lighterWeekDue(snoozed, shiftDate(today, 7))).toEqual({ reason: 'weeks' });
+    });
   });
 });

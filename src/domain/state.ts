@@ -96,6 +96,8 @@ export const sessionSchema = z
     startedAt: timestamp,
     completedAt: timestamp.nullable(),
     status: z.enum(['active', 'completed']),
+    // Started during a lighter week: fewer sets, kept out of progression comparisons.
+    light: z.literal(true).optional(),
     exercises: z.array(sessionExerciseSchema).min(1).max(30),
   })
   .superRefine((session, context) => {
@@ -154,6 +156,9 @@ export const stateSchema = z
     skipped: z.array(date).max(10000).default([]),
     // When a backup was last downloaded on this device. Older saves have none.
     lastBackupAt: timestamp.nullable().default(null),
+    // Start days of lighter (deload) weeks, and the day "Not now" hides the suggestion until.
+    lighterWeeks: z.array(date).max(1000).default([]),
+    lighterSnoozedUntil: date.nullable().default(null),
     // Retired body-weight log: accepted from saves made while it existed, then dropped.
     bodyWeights: z
       .unknown()
@@ -208,6 +213,8 @@ export function emptyState(): AppState {
     pushups: { startDate: null, dailyTarget: 100, entries: [] },
     skipped: [],
     lastBackupAt: null,
+    lighterWeeks: [],
+    lighterSnoozedUntil: null,
     timer: null,
   };
 }

@@ -788,10 +788,15 @@ export const workouts: Record<WorkoutId, Workout> = {
   },
 };
 
-export function getExercises(workoutId: WorkoutId, phase: Phase): Exercise[] {
+/** A lighter (deload) week keeps the loads and halves the working sets. */
+export function getExercises(workoutId: WorkoutId, phase: Phase, light = false): Exercise[] {
+  const sets = (planned: number) => {
+    const base = phase === 'intro' ? 2 : planned;
+    return light ? Math.ceil(base / 2) : base;
+  };
   return workouts[workoutId].exercises.map((exercise) => ({
     ...exercise,
-    sets: phase === 'intro' ? 2 : exercise.sets,
+    sets: sets(exercise.sets),
     targetRir: phase === 'baseline' ? exercise.targetRir : '3',
     primary: [...exercise.primary],
     supporting: [...exercise.supporting],
@@ -799,10 +804,10 @@ export function getExercises(workoutId: WorkoutId, phase: Phase): Exercise[] {
     alternative: {
       ...exercise.alternative,
       movement: exercise.alternative.movement ? { ...exercise.alternative.movement } : undefined,
-      prescription:
-        phase === 'intro'
-          ? exercise.alternative.prescription.replace(/^\d+ × /, '2 × ')
-          : exercise.alternative.prescription,
+      prescription: exercise.alternative.prescription.replace(
+        /^(\d+) × /,
+        (_, planned: string) => `${sets(Number(planned))} × `,
+      ),
     },
   }));
 }

@@ -3,7 +3,13 @@ import { useEventListener, useIntervalFn } from '@vueuse/core';
 import { localDate, shiftDate, validDate } from '../domain/dates';
 import { workoutForDate } from '../domain/programme';
 import type { WorkoutId } from '../domain/programme-types';
-import { finishForgotten, isUntouchedSession, missedWorkout } from '../domain/sessions';
+import {
+  finishForgotten,
+  isUntouchedSession,
+  lighterWeekDue,
+  lighterWeekOf,
+  missedWorkout,
+} from '../domain/sessions';
 import { workouts as programme } from '../domain/programme';
 import { backupDue, type AppState, type Session } from '../domain/state';
 import { usePushups } from './usePushups';
@@ -80,6 +86,10 @@ export function useTrainingApp() {
   });
   // Re-checked each calendar day; a quiet nudge on the plan, not a blocker.
   const backupDays = computed(() => (today.value ? backupDue(state.value) : null));
+  const lighterStart = computed(() => lighterWeekOf(state.value.lighterWeeks, date.value));
+  const lighterDue = computed(() =>
+    date.value === today.value ? lighterWeekDue(state.value, today.value) : null,
+  );
   let hideMessage: ReturnType<typeof setTimeout> | undefined;
   /** Shows a short confirmation toast that hides itself. */
   function notify(text: string) {
@@ -163,6 +173,37 @@ export function useTrainingApp() {
     )
       notify(undo ? 'Skip undone.' : 'Day skipped. Rest well.');
   }
+  // Untouched drafts from today on are rebuilt with the new set counts when started.
+  async function setLighterWeeks(lighterWeeks: string[], text: string) {
+    const day = today.value;
+    if (
+      await update((current) => ({
+        ...current,
+        lighterWeeks,
+        sessions: current.sessions.filter(
+          (session) => !(isUntouchedSession(session) && session.date >= day),
+        ),
+      }))
+    )
+      notify(text);
+  }
+  function startLighterWeek() {
+    return setLighterWeeks(
+      [...state.value.lighterWeeks, today.value],
+      'Lighter week started. Same weights, half the sets.',
+    );
+  }
+  function endLighterWeek() {
+    const start = lighterWeekOf(state.value.lighterWeeks, today.value);
+    return setLighterWeeks(
+      state.value.lighterWeeks.filter((day) => day !== start),
+      'Back to your normal sets.',
+    );
+  }
+  async function snoozeLighterWeek() {
+    const until = shiftDate(today.value, 7);
+    await update((current) => ({ ...current, lighterSnoozedUntil: until }));
+  }
   async function markBackedUp() {
     await update((current) => ({ ...current, lastBackupAt: new Date().toISOString() }));
   }
@@ -206,6 +247,11 @@ export function useTrainingApp() {
     toggleSkip,
     backupDays,
     markBackedUp,
+    lighterStart,
+    lighterDue,
+    startLighterWeek,
+    endLighterWeek,
+    snoozeLighterWeek,
     message,
     dismissMessage,
     celebrating,
