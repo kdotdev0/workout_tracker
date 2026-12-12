@@ -4,8 +4,8 @@ import { ArrowRight, ChevronDown, CircleCheck, Flame, History, Repeat } from '@l
 import { getExercises, workouts } from '@/domain/programme';
 import type { Phase, WorkoutId } from '@/domain/programme-types';
 import type { Session } from '@/domain/state';
-import { restFor, sessionProgress } from '@/domain/sessions';
-import { formatDate, shiftDate } from '@/domain/dates';
+import { restFor, sessionProgress, weekSummary } from '@/domain/sessions';
+import { formatDate, shiftDate, weekFor } from '@/domain/dates';
 import { Button } from '@/components/ui/button';
 import ExerciseProgress from '@/components/session/ExerciseProgress.vue';
 import WorkoutExerciseList from '@/components/plan/WorkoutExerciseList.vue';
@@ -61,6 +61,10 @@ const lighterEnd = computed(
       month: 'short',
     }),
 );
+const week = computed(() => weekSummary(props.sessions, props.date));
+const weekLabel = computed(() =>
+  weekFor(props.date).includes(props.today) ? 'This week' : 'That week',
+);
 const light = computed(() => (shown.value ? !!shown.value.light : !!props.lighterStart));
 const totalSets = computed(() => exercises.value.reduce((sum, exercise) => sum + exercise.sets, 0));
 const activePhase = computed(() => shown.value?.phase ?? props.phase);
@@ -114,6 +118,12 @@ function chooseWorkout(event: Event) {
     :skipped-dates="skippedDates"
     @date="emit('date', $event)"
   />
+
+  <p v-if="week.done" class="text-muted-foreground -mt-2 px-1 text-xs tabular-nums">
+    {{ weekLabel }}: {{ week.done }} of {{ week.total }} workouts<template v-if="week.improved">
+      · {{ week.improved }} {{ week.improved === 1 ? 'lift' : 'lifts' }} improved</template
+    >
+  </p>
 
   <section class="workout-hero">
     <div class="flex flex-col gap-3">

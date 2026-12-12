@@ -776,6 +776,8 @@ describe('working app integration', () => {
     vi.setSystemTime(new Date(2026, 10, 18, 9)); // Wednesday, rest day; Tuesday's Lower A skipped
     const wrapper = await app();
     expect(wrapper.text()).toContain('You missed Lower A this week.');
+    expect(wrapper.text()).toContain('This week: 1 of 4 workouts');
+    expect(wrapper.text()).not.toContain('improved');
     await button(wrapper, 'Do it today').trigger('click');
     expect(wrapper.text()).not.toContain('You missed');
     expect(wrapper.get('h2.workout-title').text()).toBe('Lower A');

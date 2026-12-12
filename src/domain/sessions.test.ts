@@ -21,6 +21,7 @@ import {
   shortSet,
   startSession,
   swapExercise,
+  weekSummary,
 } from './sessions';
 
 function set(index = 1) {
@@ -543,6 +544,22 @@ describe('forgotten and missed workouts', () => {
       ['2026-11-09', '20 kg × 10'],
     ]);
     expect(trend[1]!.value).toBeGreaterThan(trend[0]!.value);
+  });
+
+  it('sums up the week: distinct finished workouts and improved lifts', () => {
+    const upperA = (date: string, reps: number) => {
+      const session = startSession('upperA', date, 'intro');
+      return recordSet(session, session.exercises[0]!.exercise.id, { ...set(), reps });
+    };
+    const sessions = [
+      finishSession(upperA('2026-11-09', 6)),
+      finishSession(upperA('2026-11-16', 7)),
+      finishSession(upperA('2026-11-18', 8)), // repeated: still one workout and one lift
+      upperA('2026-11-19', 9), // unfinished
+    ];
+    expect(weekSummary(sessions, '2026-11-22')).toEqual({ done: 1, total: 4, improved: 1 });
+    expect(weekSummary(sessions, '2026-11-09')).toEqual({ done: 1, total: 4, improved: 0 });
+    expect(weekSummary(sessions, '2026-11-23').done).toBe(0);
   });
 
   describe('lighter week', () => {

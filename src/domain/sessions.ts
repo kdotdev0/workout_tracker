@@ -271,6 +271,19 @@ export function improvedExercises(sessions: readonly Session[], session: Session
     .map((entry) => entry.exercise.name);
 }
 
+/** Programme workouts finished in the week of `date`, and the lifts that improved in them. */
+export function weekSummary(sessions: readonly Session[], date: string) {
+  const week = weekFor(date);
+  const finished = sessions.filter(
+    (session) => session.status === 'completed' && week.includes(session.date),
+  );
+  return {
+    done: new Set(finished.map((session) => session.workoutId)).size,
+    total: week.filter(workoutForDate).length,
+    improved: new Set(finished.flatMap((session) => improvedExercises(sessions, session))).size,
+  };
+}
+
 /**
  * Progress at the displayed upper rep bound and reserve, after completing the current
  * working-set prescription. Adding sets during a phase change comes before a heavier load.
