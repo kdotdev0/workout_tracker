@@ -20,6 +20,21 @@ afterEach(() => {
 });
 
 describe('quick exercise demonstration', () => {
+  it('says a video needs internet when tapped offline, and lets posters be kept', async () => {
+    const onLine = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine')!;
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+    try {
+      const wrapper = player('hanging-knee-raise', 'Hanging knee raise');
+      expect(wrapper.get('img').attributes('crossorigin')).toBe('anonymous');
+      await wrapper.get('[data-quick-demo]').trigger('click');
+      expect(wrapper.find('iframe').exists()).toBe(false);
+      expect(wrapper.get('[role="alert"]').text()).toContain('Video needs internet.');
+    } finally {
+      delete (navigator as { onLine?: boolean }).onLine;
+      Object.defineProperty(Navigator.prototype, 'onLine', onLine);
+    }
+  });
+
   it('loads the native video only after a tap and uses a frame from that clip', async () => {
     const wrapper = player();
     expect(wrapper.find('video').exists()).toBe(false);

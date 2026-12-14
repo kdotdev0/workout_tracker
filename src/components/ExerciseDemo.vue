@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
-import { useEventListener } from '@vueuse/core';
+import { useEventListener, useOnline } from '@vueuse/core';
 import { Info, Play, RotateCcw, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import type { ExerciseDemo } from '@/domain/demos';
@@ -11,6 +11,7 @@ const watching = shallowRef(false);
 const failed = shallowRef(false);
 const posterFailed = shallowRef(false);
 const retry = shallowRef(0);
+const online = useOnline();
 const disclosure = computed(() => root.value?.closest('details') ?? null);
 const duration = computed(() => Math.ceil(props.demo.durationSeconds));
 const source = computed(() => {
@@ -51,6 +52,12 @@ async function close() {
   stop();
   await nextTick();
   root.value?.querySelector<HTMLButtonElement>('[data-quick-demo]')?.focus();
+}
+
+// Offline, say so at once instead of showing an empty player.
+function play() {
+  watching.value = true;
+  failed.value = !online.value;
 }
 
 function reload() {
@@ -124,7 +131,9 @@ useEventListener(disclosure, 'toggle', () => {
         />
       </div>
       <div v-else role="alert" class="bg-secondary flex flex-col gap-3 rounded-2xl p-4">
-        <p class="text-sm font-semibold">This demo couldn’t load.</p>
+        <p class="text-sm font-semibold">
+          {{ online ? 'This demo couldn’t load.' : 'Video needs internet.' }}
+        </p>
         <p class="text-muted-foreground text-xs leading-5">
           Check your connection, then retry here. Your workout is still saved. The form checks are
           below.
@@ -153,11 +162,12 @@ useEventListener(disclosure, 'toggle', () => {
       data-quick-demo
       :aria-label="`Play demonstration: ${exerciseName}`"
       class="group/demo focus-visible:ring-ring/60 bg-secondary relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl outline-none focus-visible:ring-2"
-      @click="watching = true"
+      @click="play"
     >
       <template v-if="!posterFailed">
         <img
           :src="poster"
+          crossorigin="anonymous"
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -166,6 +176,7 @@ useEventListener(disclosure, 'toggle', () => {
         />
         <img
           :src="poster"
+          crossorigin="anonymous"
           alt=""
           loading="lazy"
           decoding="async"

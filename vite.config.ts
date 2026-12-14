@@ -26,7 +26,20 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Bundled demo posters are small (under 1 MB); the clips themselves stay online.
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+        // Online demo posters are kept after their first view so guides show offline.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/i\.(ytimg|vimeocdn)\.com\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'demo-posters',
+              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],
