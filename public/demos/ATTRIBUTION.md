@@ -49,8 +49,6 @@ All clips: one video stream, H.264, 1280 × 720, 30 fps, yuv420p, fast-start MP4
 | `split-squat.mp4`                         | 205 / 32                 | 0–9 s                              | [Original](https://wger.de/media/exercise-video/205/4cd5dc48-897f-4e0c-8c5a-639a4098ceb1.MOV) |
 | `machine-preacher-curl.mp4`               | 465 / 54                 | 0–12 s                             | [Original](https://wger.de/media/exercise-video/465/5d2339a4-815f-46ba-aa19-8a763cfdeba0.MOV) |
 | `seated-rear-delt-raise.mp4`              | 82 / 8                   | Start to end, approximately 7 s    | [Original](https://wger.de/media/exercise-video/82/ebf1e6d2-df48-44b8-a791-97f77e801bf3.MOV)  |
-| `standing-calf-raise.mp4`                 | 622 / 15                 | 0–12 s                             | [Original](https://wger.de/media/exercise-video/622/461171e5-2b16-407d-bf27-27aeef43f105.MOV) |
-| `seated-calf-raise.mp4`                   | 590 / 13                 | 0–12 s                             | [Original](https://wger.de/media/exercise-video/590/a325ae2e-686b-4a1f-aff2-ba37fa3fa157.MOV) |
 | `incline-dumbbell-press.mp4`              | 537 / 24                 | 6–21 s                             | [Original](https://wger.de/media/exercise-video/537/b9c937e9-daeb-42a9-be8e-7a77e368478c.MOV) |
 | `smith-squat.mp4`                         | 341 / 42                 | Full clip, approximately 12 s      | [Original](https://wger.de/media/exercise-video/341/0cbfeace-dda9-4166-8424-f51358e88a4f.MOV) |
 | `one-arm-cable-lateral-raise.mp4`         | 349 / 5                  | Full clip, approximately 13.2 s    | [Original](https://wger.de/media/exercise-video/349/9896d82e-d8b6-48af-bdd5-b8545dc523e9.MOV) |
@@ -76,10 +74,8 @@ d3e653b95c9150c75acafa718c6fca178737a1a8c391f0e6025bb8b8d125d65b  pull-up.mp4
 40f56f9f4a7341ba541e6e627d767a60751675771115bcd401513812c6486d8d  dumbbell-romanian-deadlift.mp4
 13b1d5c2486bccdeb8bdd68945ae7ab8425dabc97cb73c859f79120e8ae7c9c9  machine-preacher-curl.mp4
 f7c35872b4b8cb4bf8539ea67a2b24a25b6f4285a311358295102ac372fc26ce  one-arm-cable-overhead-extension.mp4
-b701c23b9d3eff830ba7a1a784e7aa928abc24a3eb3523a8796c9c4f96cab7c5  seated-calf-raise.mp4
 9778dfe0473677e49850c477d6416c047c71ec8d819af9db0c98c21caf111242  seated-rear-delt-raise.mp4
 ec80d1563ed0d7b1a208dfbfa5a4b9fd3be8b730f9ded32e5bd80f55f7f08fac  split-squat.mp4
-0bae8635c4d87e82c0f70c66ed6fd53544c75ecd6a2783e29cabe08fd25fd070  standing-calf-raise.mp4
 e3e5af4983a9c32d2f4c7c2e66f3356bfe86c5d73e5c6fcfd5afe57ba8450f30  incline-dumbbell-press.mp4
 e40d723d9570bf01e02fb2a54a4ee1202d1a451e164ac8702ea3d32aa70866e7  smith-squat.mp4
 454776314c110f733cd1f53ad53bf5202e8839c078f3da00bba65fbb0f70703f  one-arm-cable-lateral-raise.mp4
@@ -127,4 +123,4 @@ Where no free local clip or exact publicly embeddable Vimeo clip matches the pre
 
 ## Selection notes
 
-Every movement uses real human gym footage visually audited against its prescribed setup. Two unused wger calf clips (`standing-calf-raise.mp4`, `seated-calf-raise.mp4`) remain attributed for rollback. Clips that show a different machine model or setup carry explicit variation notes beside the demonstration. Training prescriptions and saved history are unchanged.
+Every movement uses real human gym footage visually audited against its prescribed setup. Clips that show a different machine model or setup carry explicit variation notes beside the demonstration. Training prescriptions and saved history are unchanged.
