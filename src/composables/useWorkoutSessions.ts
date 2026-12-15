@@ -121,5 +121,17 @@ export function useWorkoutSessions({
     )
       onFinished(active);
   }
-  return { begin, saveSet, swap, swapFromPlan, finish };
+  /** Deletes the open workout for this day, with any sets logged in it. */
+  async function cancel() {
+    const active = draft.value;
+    if (!active) return false;
+    const saved = await update((current) => ({
+      ...current,
+      sessions: current.sessions.filter((session) => session.id !== active.id),
+      timer: current.timer?.sessionId === active.id ? null : current.timer,
+    }));
+    if (saved) notify('Workout cancelled.');
+    return saved;
+  }
+  return { begin, saveSet, swap, swapFromPlan, finish, cancel };
 }

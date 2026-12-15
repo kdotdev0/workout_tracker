@@ -124,6 +124,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
           @date="app.changeDate"
           @workout="app.chooseWorkout"
           @skip="app.toggleSkip"
+          @cancel="app.cancelWorkout"
           @start="app.begin"
           @swap="app.swapFromPlan"
           @supplements="view = 'supplements'"

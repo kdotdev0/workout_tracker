@@ -565,6 +565,32 @@ describe('working app integration', () => {
     expect((await savedData()).sessions.map((session) => session.phase)).toEqual(['baseline']);
   });
 
+  it('cancels an open workout, asking first once sets are logged', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const wrapper = await app();
+    await begin(wrapper);
+    await button(wrapper, 'Back to plan').trigger('click');
+    await button(wrapper, 'Cancel workout').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Start workout'));
+    expect(confirm).not.toHaveBeenCalled();
+    expect((await savedData()).sessions).toEqual([]);
+
+    await begin(wrapper);
+    const inputs = wrapper.findAll('.set-fields input');
+    for (const [index, value] of ['20', '7', '3'].entries()) await inputs[index]!.setValue(value);
+    await wrapper.get('form.set-form').trigger('submit');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Set saved on this device.'));
+    await button(wrapper, 'Back to plan').trigger('click');
+    await button(wrapper, 'Cancel workout').trigger('click');
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('The set you logged'));
+    expect((await savedData()).sessions).toHaveLength(1);
+    confirm.mockReturnValue(true);
+    await button(wrapper, 'Cancel workout').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Start workout'));
+    expect(await savedData()).toMatchObject({ sessions: [], timer: null });
+    confirm.mockRestore();
+  });
+
   it('keeps the targets of a workout that already has logged sets', async () => {
     const wrapper = await app();
     await begin(wrapper);

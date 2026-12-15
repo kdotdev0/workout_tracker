@@ -188,6 +188,10 @@ export function useTrainingApp() {
     sessionId.value = id;
     view.value = 'session';
   }
+  // Back to the day's own workout, also when a switched one was cancelled.
+  async function cancelWorkout() {
+    if (await workouts.cancel()) override.value = undefined;
+  }
   async function toggleSkip() {
     const day = date.value;
     const undo = skippedDates.value.has(day);
@@ -273,6 +277,7 @@ export function useTrainingApp() {
     weekPlan,
     skippedDates,
     toggleSkip,
+    cancelWorkout,
     backupDays,
     markBackedUp,
     lighterStart,

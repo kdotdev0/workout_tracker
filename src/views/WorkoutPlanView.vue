@@ -37,6 +37,7 @@ const emit = defineEmits<{
   workout: [value: WorkoutId | null];
   start: [];
   skip: [];
+  cancel: [];
   swap: [exerciseId: string];
   supplements: [];
   history: [];
@@ -105,6 +106,12 @@ const minutes = computed(
       ) / 300,
     ) * 5,
 );
+
+function cancelWorkout() {
+  const sets = props.session?.exercises.reduce((sum, entry) => sum + entry.logs.length, 0);
+  const text = `Cancel this workout? ${sets === 1 ? 'The set' : `The ${sets} sets`} you logged will be deleted.`;
+  if (!sets || window.confirm(text)) emit('cancel');
+}
 
 function chooseWorkout(event: Event) {
   const value = (event.target as HTMLSelectElement).value;
@@ -281,6 +288,15 @@ function chooseWorkout(event: Event) {
           @click="emit('skip')"
         >
           Skip {{ date === today ? 'today' : 'this day' }}
+        </button>
+        <button
+          v-else-if="session"
+          type="button"
+          class="text-muted-foreground hover:text-foreground mx-auto -mt-2 min-h-11 px-3 text-xs"
+          :disabled="busy"
+          @click="cancelWorkout"
+        >
+          Cancel workout
         </button>
       </template>
       <Button
