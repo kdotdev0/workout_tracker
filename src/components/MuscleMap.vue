@@ -19,7 +19,7 @@ defineProps<{ primary: string[]; supporting: string[] }>();
     <div class="mt-4 grid grid-cols-[minmax(0,130px)_1fr] items-center gap-4">
       <BodyMap :primary="primary" :supporting="supporting" class="mx-auto w-full max-w-52" />
       <div class="flex flex-col gap-2">
-        <ul v-if="primary.length" class="flex flex-wrap gap-1.5">
+        <ul class="flex flex-wrap gap-1.5">
           <li
             v-for="muscle in primary"
             :key="muscle"
@@ -35,9 +35,6 @@ defineProps<{ primary: string[]; supporting: string[] }>();
             {{ muscle }}
           </li>
         </ul>
-        <p v-else class="text-xs leading-6">
-          Rest from lifting. Daily supplement tracking is still available.
-        </p>
       </div>
     </div>
   </section>

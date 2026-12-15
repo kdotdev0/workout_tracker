@@ -9,7 +9,7 @@ import {
   Settings2,
   MoveUpRight,
 } from '@lucide/vue';
-import { useTrainingApp, type View } from '@/composables/useTrainingApp';
+import { useTrainingApp } from '@/composables/useTrainingApp';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,6 @@ const nav = [
   { view: 'supplements', label: 'Supplements', icon: Pill },
   { view: 'settings', label: 'Settings', icon: Settings2 },
 ] as const;
-const activeTab = computed<View>(() => (view.value === 'session' ? 'plan' : view.value));
 const saveStatus = computed(() => {
   if (busy.value) return 'Saving…';
   if (error.value) return 'Not saved · check below';
@@ -214,7 +213,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
         <button
           v-for="item in nav"
           :key="item.view"
-          :aria-current="activeTab === item.view ? 'page' : undefined"
+          :aria-current="view === item.view ? 'page' : undefined"
           :disabled="busy"
           :class="
             cn(
@@ -228,7 +227,7 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
             <component
               :is="item.icon"
               class="size-5"
-              :stroke-width="activeTab === item.view ? 2.4 : 1.8"
+              :stroke-width="view === item.view ? 2.4 : 1.8"
             /> </span
           >{{ item.label }}
         </button>

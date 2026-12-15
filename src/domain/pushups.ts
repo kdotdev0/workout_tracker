@@ -50,17 +50,6 @@ export function challengeDays(challenge: Challenge, today: string): ChallengeDay
   return days;
 }
 
-/** The last `count` Monday-first weeks ending with this week, for the calendar view. */
-export function calendarWeeks(challenge: Challenge, today: string, count = 12): ChallengeDay[][] {
-  const totals = repsByDate(challenge.entries);
-  const monday = weekFor(today)[0]!;
-  return Array.from({ length: count }, (_, week) =>
-    weekFor(shiftDate(monday, (week - count + 1) * 7)).map((date) =>
-      dayFor(challenge, totals, date, today),
-    ),
-  );
-}
-
 /** Six Monday-first weeks keep month navigation stable, including adjacent dates. */
 export function calendarMonth(challenge: Challenge, today: string, month: string): ChallengeDay[] {
   const totals = repsByDate(challenge.entries);

@@ -3,11 +3,7 @@ import { guides, hasMuscleMapping, musclesFor } from './guides';
 import { workouts } from './programme';
 
 const exercises = Object.values(workouts).flatMap((workout) => workout.exercises);
-const labels = Object.values(workouts).flatMap((workout) => [
-  ...workout.primary,
-  ...workout.supporting,
-  ...workout.exercises.flatMap((exercise) => [...exercise.primary, ...exercise.supporting]),
-]);
+const labels = exercises.flatMap((exercise) => [...exercise.primary, ...exercise.supporting]);
 
 describe('exercise guides', () => {
   it('cover the new programme while retaining guides for historical sessions', () => {

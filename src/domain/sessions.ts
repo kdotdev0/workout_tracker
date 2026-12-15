@@ -276,10 +276,9 @@ const nextStep: Record<Exercise['loadKind'], string> = {
   bodyweight: 'Keep the controlled movement, or use a slightly harder version',
 };
 
-export interface ProgressionTarget {
+interface ProgressionTarget {
   ready: boolean;
   stalled: boolean;
-  load: number | null;
   text: string;
 }
 
@@ -335,7 +334,6 @@ export function nextTarget(
     return {
       ready: false,
       stalled: false,
-      load: null,
       text:
         (exercise.loadKind === 'bodyweight'
           ? 'Use a controlled version for '
@@ -400,7 +398,7 @@ export function nextTarget(
       reserveLabel +
       '.';
   }
-  return { ready, stalled, load: null, text };
+  return { ready, stalled, text };
 }
 
 // Estimated one-rep max (Epley) so more reps at the same load also count; reps alone without load.

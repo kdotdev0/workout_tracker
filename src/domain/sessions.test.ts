@@ -178,7 +178,6 @@ describe('next-session target', () => {
       ]),
     ).toMatchObject({
       ready: true,
-      load: null,
       stalled: false,
     });
   });
@@ -195,7 +194,7 @@ describe('next-session target', () => {
       [[40, 8]],
     ] as Array<Array<[number, number, number?]>>) {
       const result = target([done('2026-11-02', logs)]);
-      expect(result).toMatchObject({ ready: false, load: null });
+      expect(result).toMatchObject({ ready: false });
       expect(result!.text).not.toContain('Try the smallest');
     }
   });
@@ -249,7 +248,7 @@ describe('next-session target', () => {
 
   it('gives capacity-based first-session guidance instead of forcing the lightest load', () => {
     const result = target([]);
-    expect(result).toMatchObject({ ready: false, load: null, stalled: false });
+    expect(result).toMatchObject({ ready: false, stalled: false });
     expect(result.text).toContain('5–8 reps');
     expect(result.text).toContain('3 RIR');
     expect(result.text).not.toContain('even if it feels easy');
@@ -285,7 +284,7 @@ describe('next-session target', () => {
         [20, 8],
       ]),
     ]);
-    expect(result).toMatchObject({ ready: false, load: null });
+    expect(result).toMatchObject({ ready: false });
     expect(result!.text).toContain('mixed loads');
   });
 });

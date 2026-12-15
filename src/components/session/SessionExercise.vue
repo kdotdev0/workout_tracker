@@ -36,11 +36,10 @@ const previous = computed(() =>
   previousPerformance(props.history, props.session, exercise.value.id),
 );
 const target = computed(() => nextTarget(props.history, props.session, exercise.value));
-// Start a new set from this session's last set, or the same set last time (at the new load).
+// Start a new set from this session's last set, or the same set last time.
 const defaults = computed(() => {
   if (entry.value.logs.length) return entry.value.logs.at(-1)!;
-  const last = previous.value?.logs.find((log) => log.index === nextIndex.value);
-  return last && target.value?.load ? { ...last, load: target.value.load } : (last ?? null);
+  return previous.value?.logs.find((log) => log.index === nextIndex.value) ?? null;
 });
 const previousSummary = computed(() => previous.value?.logs.map(shortSet).join(' · '));
 const nextIndex = computed(() => {
@@ -128,7 +127,7 @@ watch(
         </p>
         <p v-else class="text-muted-foreground">No previous completed entries for this movement.</p>
         <ExerciseTrend :sessions="history" :exercise-id="exercise.id" class="my-2" />
-        <div v-if="target" class="mt-1 flex items-start gap-1.5">
+        <div class="mt-1 flex items-start gap-1.5">
           <TrendingUp
             :class="
               cn('mt-0.5 size-4 shrink-0', target.stalled ? 'text-coral' : 'text-muted-foreground')

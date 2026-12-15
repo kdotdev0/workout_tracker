@@ -10,8 +10,6 @@ export type MovementPrescription = z.infer<typeof movementSchema>;
 export interface Workout {
   id: WorkoutId;
   name: string;
-  primary: string[];
-  supporting: string[];
   warmup: string;
   exercises: Exercise[];
 }

@@ -696,17 +696,6 @@ export const workouts: Record<WorkoutId, Workout> = {
   upperA: {
     id: 'upperA',
     name: 'Upper A',
-    primary: [
-      'Chest',
-      'Lats',
-      'Mid-back',
-      'Side delts',
-      'Rear delts',
-      'Biceps',
-      'Triceps',
-      'Forearms',
-    ],
-    supporting: ['Front delts', 'Upper back', 'Brachialis'],
     warmup:
       'Bench-strength day. Warm up 5 minutes on the bike or rower, then perform 3–4 progressively heavier bench warm-up sets and an easy pulldown set. Keep warm-ups well away from failure.',
     exercises: [
@@ -725,8 +714,6 @@ export const workouts: Record<WorkoutId, Workout> = {
   lowerA: {
     id: 'lowerA',
     name: 'Lower A',
-    primary: ['Quads', 'Glutes', 'Hamstrings', 'Calves', 'Abdominals', 'Forearms'],
-    supporting: ['Trunk and spinal bracing'],
     warmup:
       'Squat-strength day. Warm up 5 minutes on the bike, then perform 3–4 squat ramp-up sets with the safety arms tested. Warm-ups are additional to working sets.',
     exercises: [
@@ -742,17 +729,6 @@ export const workouts: Record<WorkoutId, Workout> = {
   upperB: {
     id: 'upperB',
     name: 'Upper B',
-    primary: [
-      'Chest',
-      'Lats',
-      'Mid-back',
-      'Side delts',
-      'Rear delts',
-      'Biceps',
-      'Triceps',
-      'Forearms',
-    ],
-    supporting: ['Front delts', 'Upper back', 'Brachialis'],
     warmup:
       'Incline-press day. Warm up 5 minutes, then perform 2–3 gradually heavier incline-press warm-up sets and one easy pulldown set. Lock the bench before picking up the DBs.',
     exercises: [
@@ -771,8 +747,6 @@ export const workouts: Record<WorkoutId, Workout> = {
   lowerB: {
     id: 'lowerB',
     name: 'Lower B',
-    primary: ['Quads', 'Glutes', 'Hamstrings', 'Calves', 'Abdominals', 'Forearms'],
-    supporting: ['Trunk and spinal bracing'],
     warmup:
       'Hinge and unilateral-leg day. Warm up 5 minutes, rehearse the hinge, then perform 2–3 RDL ramp-up sets and an easy supported split-squat set per side. Keep the rear foot on the floor.',
     exercises: [

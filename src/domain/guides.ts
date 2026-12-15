@@ -9,7 +9,7 @@ interface Comparison {
   forYou: string;
 }
 
-export interface Guide {
+interface Guide {
   /** Drawing file in public/exercises, without the .svg extension. */
   illustration: string;
   checks: string[];

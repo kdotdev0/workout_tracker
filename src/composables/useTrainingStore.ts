@@ -3,14 +3,12 @@ import { emptyState, type AppState } from '../domain/state';
 import { WorkoutDatabase } from '../storage/database';
 import type { UpdateState } from './training-types';
 
-type Repository = Pick<WorkoutDatabase, 'load' | 'save' | 'close'>;
-
-export function useTrainingStore(createRepository: () => Repository = () => new WorkoutDatabase()) {
+export function useTrainingStore() {
   const state = shallowRef<AppState>(emptyState());
   const ready = shallowRef(false);
   const busy = shallowRef(false);
   const error = shallowRef('');
-  let database: Repository | undefined;
+  let database: WorkoutDatabase | undefined;
   onUnmounted(() => {
     void database?.close().catch(() => undefined);
   });
@@ -19,7 +17,7 @@ export function useTrainingStore(createRepository: () => Repository = () => new 
     ready.value = false;
     error.value = '';
     try {
-      database ??= createRepository();
+      database ??= new WorkoutDatabase();
       state.value = await database.load();
       ready.value = true;
       // Ask the browser not to clear this data when space runs low; it may silently decline.

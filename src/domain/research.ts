@@ -1,4 +1,4 @@
-export interface ResearchSource {
+interface ResearchSource {
   authors: string;
   year: number;
   title: string;

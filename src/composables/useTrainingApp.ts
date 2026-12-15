@@ -19,7 +19,7 @@ import { useTrainingStore } from './useTrainingStore';
 import { useWorkoutSessions } from './useWorkoutSessions';
 import { useSupplements } from './useSupplements';
 
-export type View = 'plan' | 'session' | 'history' | 'pushups' | 'supplements' | 'settings';
+type View = 'plan' | 'session' | 'history' | 'pushups' | 'supplements' | 'settings';
 
 /** App shell state and feature wiring. Feature writes live in their own composables. */
 export function useTrainingApp() {

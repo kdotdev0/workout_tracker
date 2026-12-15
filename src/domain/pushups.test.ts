@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarMonth, calendarWeeks, challengeDays, challengeStats } from './pushups';
+import { calendarMonth, challengeDays, challengeStats } from './pushups';
 import { emptyState, encodeBackup, parseBackup } from './state';
 
 const entry = (date: string, reps: number) => ({
@@ -34,22 +34,6 @@ describe('daily push-ups', () => {
     ];
     const stats = challengeStats(challengeDays(challenge(entries), '2026-11-05'), '2026-11-05');
     expect(stats).toMatchObject({ dayNumber: 5, completed: 3, total: 350, streak: 2, best: 2 });
-  });
-
-  it('lays out Monday-first calendar weeks ending this week', () => {
-    const weeks = calendarWeeks(challenge([entry('2026-11-02', 100)]), '2026-11-04');
-    expect(weeks).toHaveLength(12);
-    expect(weeks.at(-1)!.map((day) => day.state)).toEqual([
-      'done',
-      'missed',
-      'today',
-      'upcoming',
-      'upcoming',
-      'upcoming',
-      'upcoming',
-    ]);
-    expect(weeks.at(-2)!.at(-1)).toMatchObject({ date: '2026-11-01', state: 'missed' });
-    expect(weeks[0]![0]!.state).toBe('before');
   });
 
   it('loads older backups that have no tracker yet', () => {
