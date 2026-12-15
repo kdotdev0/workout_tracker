@@ -3,7 +3,14 @@ import { getExercises, workouts } from './programme';
 import { shiftDate } from './dates';
 import legacySessions from './__fixtures__/legacy-programme-sessions.json';
 import type { WorkoutId } from './programme-types';
-import { MAX_BACKUP_BYTES, emptyState, encodeBackup, parseBackup, sessionSchema } from './state';
+import {
+  type Session,
+  MAX_BACKUP_BYTES,
+  emptyState,
+  encodeBackup,
+  parseBackup,
+  sessionSchema,
+} from './state';
 import {
   bestSet,
   alternativeOf,
@@ -13,6 +20,7 @@ import {
   finishForgotten,
   improvedExercises,
   missedWorkout,
+  planWeek,
   nextTarget,
   previousPerformance,
   recordSet,
@@ -517,6 +525,40 @@ describe('forgotten and missed workouts', () => {
     expect(missedWorkout([upperB], '2026-11-26')).toBeNull();
     // A deliberately skipped day is not offered again.
     expect(missedWorkout([upperA], '2026-11-18', ['2026-11-17'])).toBeNull();
+  });
+
+  it('moves a displaced workout to the next free day of the week', () => {
+    const done = (id: WorkoutId, date: string) =>
+      finishSession(logged(id, date, `${date}T18:00:00.000Z`));
+    const days = (sessions: Session[], today: string, skipped: string[] = []) => [
+      ...planWeek(sessions, today, today, skipped).values(),
+    ];
+    // Monday missed and done on Tuesday: Tuesday's Lower A goes to Wednesday.
+    const tuesday = [done('upperA', '2026-11-17')];
+    const moved = ['upperA', 'upperA', 'lowerA', 'upperB', 'lowerB', null, null];
+    expect(days(tuesday, '2026-11-17')).toEqual(moved);
+    // Wednesday passes too: Saturday is next, and Thursday keeps its own workout.
+    expect(days(tuesday, '2026-11-19')).toEqual([
+      'upperA',
+      'upperA',
+      null,
+      'upperB',
+      'lowerB',
+      'lowerA',
+      null,
+    ]);
+    // Skipping the new day drops it; finishing or starting it never books a second day.
+    expect(days(tuesday, '2026-11-19', ['2026-11-18'])).toEqual(moved);
+    expect(days([...tuesday, done('lowerA', '2026-11-18')], '2026-11-19')).toEqual(moved);
+    const started = startSession('lowerA', '2026-11-18', 'intro');
+    expect(days([...tuesday, started], '2026-11-18')).toEqual(moved);
+    // Two displaced workouts take two different days.
+    expect(
+      days([done('upperA', '2026-11-19'), done('upperB', '2026-11-20')], '2026-11-20').slice(5),
+    ).toEqual(['lowerB', null]);
+    expect(
+      days([done('upperA', '2026-11-19'), done('lowerA', '2026-11-20')], '2026-11-20').slice(5),
+    ).toEqual(['upperB', 'lowerB']);
   });
 
   it('charts the strongest set of each finished session, oldest first', () => {

@@ -9,6 +9,7 @@ import {
   lighterWeekDue,
   lighterWeekOf,
   missedWorkout,
+  planWeek,
 } from '../domain/sessions';
 import { workouts as programme } from '../domain/programme';
 import { backupDue, type AppState, type Session } from '../domain/state';
@@ -35,11 +36,28 @@ export function useTrainingApp() {
   const celebrationKey = shallowRef(0);
 
   // A workout logged on this day wins over the weekly template, so a switch sticks.
-  const workoutId = computed(() => {
-    if (override.value !== undefined) return override.value;
-    const logged = state.value.sessions.filter((session) => session.date === date.value);
-    const chosen = logged.find((session) => session.status === 'active') ?? logged.at(-1);
-    return chosen?.workoutId ?? workoutForDate(date.value);
+  // A switch not started yet already counts, so its effect on the week shows before you commit.
+  const weekPlan = computed(() => {
+    const chosen =
+      override.value && date.value <= today.value
+        ? [{ date: date.value, workoutId: override.value, status: 'active' as const }]
+        : [];
+    return planWeek(
+      [...chosen, ...state.value.sessions],
+      date.value,
+      today.value,
+      state.value.skipped,
+    );
+  });
+  const workoutId = computed(() =>
+    override.value !== undefined ? override.value : (weekPlan.value.get(date.value) ?? null),
+  );
+  /** This day's usual workout and the later day it moved to, when another one took its place. */
+  const moved = computed(() => {
+    const usual = workoutForDate(date.value);
+    if (!usual || usual === workoutId.value) return null;
+    const day = [...weekPlan.value].find(([day, id]) => day > date.value && id === usual)?.[0];
+    return day ? { workoutId: usual, day } : null;
   });
   const sessionsHere = computed(() =>
     state.value.sessions.filter(
@@ -81,7 +99,15 @@ export function useTrainingApp() {
   const missed = computed(() => {
     if (date.value !== today.value || skippedDates.value.has(date.value)) return null;
     if (state.value.sessions.some((session) => session.date === date.value)) return null;
-    const id = missedWorkout(state.value.sessions, date.value, state.value.skipped);
+    const planned = [...weekPlan.value].filter(
+      ([day]) => day >= date.value || skippedDates.value.has(day),
+    );
+    const id = missedWorkout(
+      state.value.sessions,
+      date.value,
+      state.value.skipped,
+      new Set(planned.map(([, id]) => id)),
+    );
     return id === workoutId.value ? null : id;
   });
   // Re-checked each calendar day; a quiet nudge on the plan, not a blocker.
@@ -243,6 +269,8 @@ export function useTrainingApp() {
     currentSession,
     readyForBaseline,
     missed,
+    moved,
+    weekPlan,
     skippedDates,
     toggleSkip,
     backupDays,

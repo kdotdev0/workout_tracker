@@ -783,6 +783,38 @@ describe('working app integration', () => {
     expect(wrapper.get('h2.workout-title').text()).toBe('Lower A');
   });
 
+  it("keeps today's workout by moving it when a missed one is done instead", async () => {
+    const lowerB = startSession('lowerB', '2026-11-13', 'intro');
+    const done = finishSession(
+      recordSet(lowerB, lowerB.exercises[0]!.exercise.id, {
+        index: 1,
+        load: 20,
+        reps: 6,
+        effort: 3,
+        loggedAt: '2026-11-13T18:00:00.000Z',
+      }),
+    );
+    const database = await openDB(databaseName, 1, {
+      upgrade: (entry) => entry.createObjectStore('records'),
+    });
+    await database.put('records', { ...emptyState(), sessions: [done] }, 'state');
+    database.close();
+    vi.setSystemTime(new Date(2026, 10, 17, 9)); // Tuesday, Lower A; Monday's Upper A missed
+    const wrapper = await app();
+    await button(wrapper, 'Do it today').trigger('click');
+    expect(wrapper.get('h2.workout-title').text()).toBe('Upper A');
+    expect(wrapper.text()).toContain('Lower A moves to Wednesday.');
+    await button(wrapper, 'Start workout').trigger('click');
+    await vi.waitFor(async () => expect((await savedData()).sessions).toHaveLength(2));
+    vi.setSystemTime(new Date(2026, 10, 18, 9));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await button(wrapper, 'Back to plan').trigger('click');
+    expect(wrapper.get('h2.workout-title').text()).toBe('Lower A');
+    expect(wrapper.find('[aria-label*="18 November"]').attributes('aria-label')).toContain(
+      'Lower A',
+    );
+  });
+
   it('does not start a rest timer after the last set of the workout', async () => {
     const session = startSession('upperA', '2026-11-16', 'intro');
     const [last, ...rest] = [...session.exercises].reverse();

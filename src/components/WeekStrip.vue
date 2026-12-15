@@ -2,13 +2,15 @@
 import { computed } from 'vue';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus } from '@lucide/vue';
 import { formatDate, shiftDate, weekFor } from '@/domain/dates';
-import { workoutForDate, workouts } from '@/domain/programme';
+import { workouts } from '@/domain/programme';
+import type { WorkoutId } from '@/domain/programme-types';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const props = defineProps<{
   date: string;
   today: string;
+  plan: Map<string, WorkoutId | null>;
   doneDates: Set<string>;
   skippedDates?: Set<string>;
 }>();
@@ -16,7 +18,7 @@ const emit = defineEmits<{ date: [value: string] }>();
 
 const days = computed(() =>
   weekFor(props.date).map((day) => {
-    const workout = workoutForDate(day);
+    const workout = props.plan.get(day);
     return {
       day,
       selected: day === props.date,

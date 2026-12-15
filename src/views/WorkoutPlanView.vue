@@ -19,6 +19,8 @@ const props = defineProps<{
   phase: Phase;
   readyForBaseline: boolean;
   missed: WorkoutId | null;
+  moved: { workoutId: WorkoutId; day: string } | null;
+  weekPlan: Map<string, WorkoutId | null>;
   skippedDates: Set<string>;
   backupDays: number | 'never' | null;
   restMinutes: number | null;
@@ -114,6 +116,7 @@ function chooseWorkout(event: Event) {
   <WeekStrip
     :date="date"
     :today="today"
+    :plan="weekPlan"
     :done-dates="doneDates"
     :skipped-dates="skippedDates"
     @date="emit('date', $event)"
@@ -163,6 +166,10 @@ function chooseWorkout(event: Event) {
         <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('workout', missed)"
           >Do it today</Button
         >
+      </p>
+      <p v-if="moved" class="bg-secondary rounded-lg px-3 py-2 text-xs leading-5">
+        {{ workouts[moved.workoutId].name }} moves to
+        {{ formatDate(moved.day, { weekday: 'long' }) }}.
       </p>
       <p
         v-if="lighterStart"

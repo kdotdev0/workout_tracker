@@ -169,11 +169,44 @@ export function finishForgotten(sessions: readonly Session[], now = Date.now()) 
   return { sessions: next, finished };
 }
 
-/** The first scheduled workout earlier this week, since you started, not finished or skipped. */
+/**
+ * Each day of the week of `date` with its workout: what was logged, else the template. A workout
+ * whose day went to a different one moves to the next free day, from today on. A skipped day
+ * keeps the workout it was given, so that one is not booked again.
+ */
+export function planWeek(
+  sessions: readonly Pick<Session, 'date' | 'workoutId' | 'status'>[],
+  date: string,
+  today: string,
+  skipped: readonly string[] = [],
+): Map<string, WorkoutId | null> {
+  const week = weekFor(date);
+  const logged = sessions.filter((session) => week.includes(session.date));
+  const plan = new Map(
+    week.map((day) => {
+      const here = logged.filter((session) => session.date === day);
+      const chosen = here.find((session) => session.status === 'active') ?? here.at(-1);
+      return [day, chosen?.workoutId ?? workoutForDate(day)];
+    }),
+  );
+  for (const day of week) {
+    const displaced = workoutForDate(day);
+    if (!displaced || plan.get(day) === displaced) continue;
+    if (logged.some((session) => session.workoutId === displaced)) continue;
+    const free = week.find(
+      (next) => next > day && !plan.get(next) && (next >= today || skipped.includes(next)),
+    );
+    if (free) plan.set(free, displaced);
+  }
+  return plan;
+}
+
+/** The first scheduled workout earlier this week, since you started, not finished, skipped or moved. */
 export function missedWorkout(
   sessions: readonly Session[],
   date: string,
   skipped: readonly string[] = [],
+  moved: ReadonlySet<WorkoutId | null> = new Set(),
 ): WorkoutId | null {
   const started = sessions.map((session) => session.date).sort()[0];
   if (!started) return null;
@@ -187,7 +220,7 @@ export function missedWorkout(
     week
       .filter((day) => day >= started && day < date && !skipped.includes(day))
       .map(workoutForDate)
-      .find((id) => id !== null && !done.has(id)) ?? null
+      .find((id) => id !== null && !done.has(id) && !moved.has(id)) ?? null
   );
 }
 
