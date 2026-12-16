@@ -12,7 +12,7 @@ Live: https://kdotdev0.github.io/workout_tracker/
 - Shows real-human gym video demonstrations for every current exercise and swap (local Your Move and Goulart / wger clips, plus verified Vimeo and privacy-enhanced YouTube embeds), with matching previews, muscle maps and form checks.
 - Tracks whey and creatine intake.
 - Tracks daily push-ups against a target (100 by default): quick-add buttons, streaks and a month calendar. Tap a calendar day to log or review it, including missed days; the logging card shows the full selected date.
-- Exports and restores all data as a JSON backup.
+- Exports and restores all data as a JSON backup, and still offers a download when saved data cannot be opened.
 
 ## Programme
 

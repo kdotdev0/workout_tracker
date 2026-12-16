@@ -234,6 +234,9 @@ export function useTrainingApp() {
     const until = shiftDate(today.value, 7);
     await update((current) => ({ ...current, lighterSnoozedUntil: until }));
   }
+  async function rescue() {
+    if (await store.rescue()) notify('Download requested. Check Files or Downloads.');
+  }
   async function markBackedUp() {
     await update((current) => ({ ...current, lastBackupAt: new Date().toISOString() }));
   }
@@ -262,6 +265,7 @@ export function useTrainingApp() {
 
   return {
     ...store,
+    rescue,
     timer,
     view,
     today,

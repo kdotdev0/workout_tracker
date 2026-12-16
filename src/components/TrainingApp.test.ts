@@ -886,6 +886,18 @@ describe('working app integration', () => {
     wrappers.push(wrapper);
     await vi.waitFor(() => expect(wrapper.text()).toContain('Nothing was reset'));
     expect(wrapper.findAll('button').some((entry) => entry.text() === 'Start workout')).toBe(false);
+
+    const files: Blob[] = [];
+    URL.createObjectURL = (file) => `blob:${files.push(file as Blob)}`;
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    await button(wrapper, 'Download my data').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Download requested'));
+    expect(JSON.parse(await files[0]!.text())).toMatchObject({
+      format: 'steady-backup',
+      data: { schemaVersion: 999, retained: true },
+    });
+
     const reopened = await openDB(databaseName, 1);
     expect(await reopened.get('records', 'state')).toEqual({ schemaVersion: 999, retained: true });
     reopened.close();

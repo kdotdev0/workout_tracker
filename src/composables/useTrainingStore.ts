@@ -1,7 +1,11 @@
 import { onUnmounted, shallowRef } from 'vue';
-import { emptyState, type AppState } from '../domain/state';
+import { emptyState, encodeRescue, type AppState } from '../domain/state';
+import { downloadJson } from '../lib/download';
 import { WorkoutDatabase } from '../storage/database';
 import type { UpdateState } from './training-types';
+
+const UNREADABLE =
+  'Your saved data could not be opened. Nothing was reset. Retry, or download your data to keep a copy. Do not clear browser data.';
 
 export function useTrainingStore() {
   const state = shallowRef<AppState>(emptyState());
@@ -25,8 +29,24 @@ export function useTrainingStore() {
     } catch {
       void database?.close().catch(() => undefined);
       database = undefined;
+      error.value = UNREADABLE;
+    }
+  }
+
+  /** Downloads the saved record without checking it, for when `load` cannot read it. */
+  async function rescue() {
+    let source: WorkoutDatabase | undefined;
+    try {
+      source = new WorkoutDatabase();
+      downloadJson(encodeRescue(await source.raw()), 'rescue');
+      error.value = UNREADABLE; // replaces the message of an earlier failed download
+      return true;
+    } catch {
       error.value =
-        'Your saved data could not be opened. Nothing was reset. Retry or export your existing data from another working tab. Do not clear browser data.';
+        'Your data could not be downloaded. Nothing was changed. Close other Steady tabs and retry. Do not clear browser data.';
+      return false;
+    } finally {
+      void source?.close().catch(() => undefined);
     }
   }
 
@@ -46,5 +66,5 @@ export function useTrainingStore() {
     }
   };
 
-  return { state, ready, busy, error, load, update };
+  return { state, ready, busy, error, load, rescue, update };
 }

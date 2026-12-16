@@ -93,7 +93,10 @@ async function recordPushups(day: string, reps: number, onSaved?: () => void) {
         <p v-if="!error" class="text-muted-foreground">
           Reading your saved records on this device.
         </p>
-        <Button v-if="error" variant="outline" @click="app.load">Retry opening storage</Button>
+        <div v-if="error" class="flex flex-wrap gap-2">
+          <Button variant="outline" @click="app.load">Retry opening storage</Button>
+          <Button variant="outline" @click="app.rescue">Download my data</Button>
+        </div>
       </section>
 
       <template v-else>

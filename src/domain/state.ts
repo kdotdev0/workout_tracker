@@ -244,6 +244,16 @@ export function parseBackup(contents: string): Backup {
   return backupSchema.parse(JSON.parse(contents));
 }
 
+/** Backup file around a record the app cannot read, so a fixed version can still restore it. */
+export function encodeRescue(record: unknown): string {
+  if (record === undefined) throw new Error('No saved record');
+  return JSON.stringify(
+    { format: 'steady-backup', exportedAt: new Date().toISOString(), data: record },
+    null,
+    2,
+  );
+}
+
 export function encodeBackup(state: AppState): string {
   const contents = JSON.stringify(
     backupSchema.parse({

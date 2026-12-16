@@ -8,7 +8,7 @@ import {
   type AppState,
   type Backup,
 } from '@/domain/state';
-import { localDate } from '@/domain/dates';
+import { downloadJson } from '@/lib/download';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,13 +24,7 @@ const exported = shallowRef(false);
 function download() {
   error.value = '';
   try {
-    const blob = new Blob([encodeBackup(props.state)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `steady-backup-${localDate()}.json`;
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson(encodeBackup(props.state), 'backup');
     exported.value = true;
     emit('exported');
   } catch {

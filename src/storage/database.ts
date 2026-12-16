@@ -18,8 +18,13 @@ export class WorkoutDatabase {
     });
   }
 
+  /** The saved record exactly as stored, unchecked. */
+  async raw(): Promise<unknown> {
+    return (await this.database).get('records', 'state');
+  }
+
   async load(): Promise<AppState> {
-    const record = await (await this.database).get('records', 'state');
+    const record = await this.raw();
     return record === undefined ? emptyState() : stateSchema.parse(record);
   }
 
