@@ -5,7 +5,7 @@ import { WorkoutDatabase } from '../storage/database';
 import type { UpdateState } from './training-types';
 
 const UNREADABLE =
-  'Your saved data could not be opened. Nothing was reset. Retry, or download your data to keep a copy. Do not clear browser data.';
+  "Your workouts are still on this phone, but the app can't read them. Download a copy so it can be repaired. Don't clear your browser data.";
 
 export function useTrainingStore() {
   const state = shallowRef<AppState>(emptyState());

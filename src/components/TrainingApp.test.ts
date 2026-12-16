@@ -884,7 +884,9 @@ describe('working app integration', () => {
     database.close();
     const wrapper = mount(TrainingApp);
     wrappers.push(wrapper);
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Nothing was reset'));
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain('Download a copy so it can be repaired'),
+    );
     expect(wrapper.findAll('button').some((entry) => entry.text() === 'Start workout')).toBe(false);
 
     const files: Blob[] = [];
