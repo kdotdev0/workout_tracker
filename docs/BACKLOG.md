@@ -15,8 +15,8 @@ From the code review on 2026-12-15:
 | #   | Item                               | What it does                                                                                                                | Status          |
 | --- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | 6   | Rescue button for unreadable data  | When saved data cannot be opened, offer "Download my data" next to Retry, so records are never stuck on the phone.          | Done 2026-12-16 |
-| 7   | Close forgotten workouts on return | The 6-hour auto-finish only runs on a full load. Also run it when the app comes back to the front.                          | Next            |
-| 8   | Workout done early frees its day   | Doing Thursday's workout on Tuesday still shows it again on Thursday. Free that day for a moved workout.                    | To do           |
+| 7   | Close forgotten workouts on return | The 6-hour auto-finish only runs on a full load. Also run it when the app comes back to the front.                          | Done 2026-12-17 |
+| 8   | Workout done early frees its day   | Doing Thursday's workout on Tuesday still shows it again on Thursday. Free that day for a moved workout.                    | Next            |
 | 9   | Faster saves                       | Each save validates all data three times and builds a full backup to measure its size. Validate once, drop the backup step. | To do           |
 | 10  | Push-up target per date            | Raising the daily target re-scores old days and wipes the streak. Remember which target applied on each date.               | To do           |
 | 11  | One copy of repeated code          | Counting sets, sorting sessions and splitting off forearm exercises are each written in two or three places.                | To do           |

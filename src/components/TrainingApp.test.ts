@@ -251,6 +251,31 @@ describe('working app integration', () => {
     );
   });
 
+  it('finishes a forgotten workout when the app comes back, without a reload', async () => {
+    vi.setSystemTime(new Date(2026, 10, 2, 18, 0));
+    const wrapper = await app();
+    await begin(wrapper);
+    await wrapper.get('.set-fields [name="load"]').setValue('20');
+    await wrapper.get('.set-fields [name="reps"]').setValue('7');
+    await wrapper.get('.set-fields [name="effort"]').setValue('3');
+    await wrapper.get('form.set-form').trigger('submit');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Set saved on this device.'));
+
+    // A short break keeps the workout open.
+    vi.setSystemTime(new Date(2026, 10, 2, 19, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flushPromises();
+    expect(wrapper.find('form.set-form').exists()).toBe(true);
+
+    vi.setSystemTime(new Date(2026, 10, 3, 7, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Finished Upper A you left open.'));
+    expect(wrapper.find('form.set-form').exists()).toBe(false);
+    const [session] = (await savedData()).sessions;
+    expect(session!.status).toBe('completed');
+    expect(session!.completedAt).toBe(session!.exercises[0]!.logs[0]!.loggedAt);
+  });
+
   it('restores a backup only after the replacement is confirmed', async () => {
     const wrapper = await app();
     await button(wrapper, 'Settings').trigger('click');

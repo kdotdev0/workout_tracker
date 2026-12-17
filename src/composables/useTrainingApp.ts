@@ -159,16 +159,29 @@ export function useTrainingApp() {
     if (date.value === today.value) changeDate(now);
     today.value = now;
   }
-  useEventListener(document, 'visibilitychange', refreshCalendarDay);
+  useEventListener(document, 'visibilitychange', () => {
+    refreshCalendarDay();
+    if (document.visibilityState === 'visible') void closeForgotten();
+  });
   useIntervalFn(refreshCalendarDay, 30_000);
+
+  /** On opening the app and on coming back to it: a phone can keep it open for days. */
+  async function closeForgotten() {
+    const { sessions, finished } = finishForgotten(state.value.sessions);
+    if (!finished.length || !(await update((current) => ({ ...current, sessions })))) return;
+    // Its logging screen is of no use any more.
+    if (view.value === 'session' && finished.some((session) => session.id === sessionId.value)) {
+      view.value = 'plan';
+      await nextTick(); // let the view change clear the old message first
+    }
+    notify(
+      `Finished ${finished.map((session) => programme[session.workoutId].name).join(', ')} you left open.`,
+    );
+  }
 
   onMounted(async () => {
     await store.load();
-    const { sessions, finished } = finishForgotten(state.value.sessions);
-    if (finished.length && (await update((current) => ({ ...current, sessions }))))
-      notify(
-        `Finished ${finished.map((session) => programme[session.workoutId].name).join(', ')} you left open.`,
-      );
+    await closeForgotten();
   });
   onUnmounted(() => clearTimeout(hideMessage));
   watch(view, () => {
