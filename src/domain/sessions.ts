@@ -171,8 +171,9 @@ export function finishForgotten(sessions: readonly Session[], now = Date.now()) 
 
 /**
  * Each day of the week of `date` with its workout: what was logged, else the template. A workout
- * whose day went to a different one moves to the next free day, from today on. A skipped day
- * keeps the workout it was given, so that one is not booked again.
+ * done on an earlier day of the week frees its own day. One whose day went to a different workout
+ * moves to the next free day, from today on. A skipped day keeps the workout it was given, so that
+ * one is not booked again.
  */
 export function planWeek(
   sessions: readonly Pick<Session, 'date' | 'workoutId' | 'status'>[],
@@ -186,7 +187,10 @@ export function planWeek(
     week.map((day) => {
       const here = logged.filter((session) => session.date === day);
       const chosen = here.find((session) => session.status === 'active') ?? here.at(-1);
-      return [day, chosen?.workoutId ?? workoutForDate(day)];
+      if (chosen) return [day, chosen.workoutId];
+      const usual = workoutForDate(day);
+      const early = logged.some((session) => session.workoutId === usual && session.date < day);
+      return [day, early ? null : usual];
     }),
   );
   for (const day of week) {

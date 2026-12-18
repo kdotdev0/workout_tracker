@@ -866,6 +866,18 @@ describe('working app integration', () => {
     );
   });
 
+  it('frees the day of a workout done early and says why', async () => {
+    vi.setSystemTime(new Date(2026, 10, 17, 9)); // Tuesday
+    const wrapper = await app();
+    await wrapper.get('select').setValue('upperB');
+    await button(wrapper, 'Start workout').trigger('click');
+    await vi.waitFor(async () => expect((await savedData()).sessions).toHaveLength(1));
+    await button(wrapper, 'Back to plan').trigger('click');
+    await wrapper.get('input[type="date"]').setValue('2026-11-19');
+    expect(wrapper.get('h2.workout-title').text()).toBe('Rest day');
+    expect(wrapper.text()).toContain('Upper B is on Tuesday this week, so this day is free.');
+  });
+
   it('does not start a rest timer after the last set of the workout', async () => {
     const session = startSession('upperA', '2026-11-16', 'intro');
     const [last, ...rest] = [...session.exercises].reverse();

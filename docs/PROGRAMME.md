@@ -23,7 +23,7 @@ For the first two exposures to a new movement, use two sets at about 3 RIR. Move
 | Thursday | Upper B |            19 |                16 |
 | Friday   | Lower B |            16 |                12 |
 
-Wednesday and the weekend are recovery days. Saturday may replace Friday when needed. Continue the sequence after a missed session: doing it on another training day moves that day's workout to the next free day of the same week. There are 68 target-phase working sets, 54 Introduction sets, and 18 distinct movements (excluding the 16 weekly forearm sets added at the end of each session). Squats (Lower A) and barbell RDLs (Lower B) are split onto separate lower days so heavy axial and hip-hinge lower-back loading never stacks back-to-back.
+Wednesday and the weekend are recovery days. Saturday may replace Friday when needed. Continue the sequence after a missed session: doing it on another training day moves that day's workout to the next free day of the same week, and a workout done early leaves its own day free. There are 68 target-phase working sets, 54 Introduction sets, and 18 distinct movements (excluding the 16 weekly forearm sets added at the end of each session). Squats (Lower A) and barbell RDLs (Lower B) are split onto separate lower days so heavy axial and hip-hinge lower-back loading never stacks back-to-back.
 
 ## Evidence behind the selections
 

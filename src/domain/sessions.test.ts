@@ -560,6 +560,33 @@ describe('forgotten and missed workouts', () => {
     ).toEqual(['upperB', 'lowerB']);
   });
 
+  it('frees the day of a workout done earlier in the week', () => {
+    const days = (sessions: Session[], today: string) => [
+      ...planWeek(sessions, today, today).values(),
+    ];
+    // Thursday's Upper B done on Tuesday: Lower A goes to Wednesday and Thursday is free.
+    const early = [startSession('upperB', '2026-11-17', 'intro')];
+    const week = ['upperA', 'upperB', 'lowerA', null, 'lowerB', null, null];
+    expect(days(early, '2026-11-17')).toEqual(week);
+    // Wednesday passes too: the freed Thursday takes it.
+    expect(days(early, '2026-11-19')).toEqual([
+      'upperA',
+      'upperB',
+      null,
+      'lowerA',
+      'lowerB',
+      null,
+      null,
+    ]);
+    // Two workouts trade places, and repeating one on its own day still shows it there.
+    expect(days([startSession('lowerA', '2026-11-16', 'intro')], '2026-11-16').slice(0, 3)).toEqual(
+      ['lowerA', 'upperA', null],
+    );
+    expect(days([...early, startSession('upperB', '2026-11-19', 'intro')], '2026-11-19')[3]).toBe(
+      'upperB',
+    );
+  });
+
   it('charts the strongest set of each finished session, oldest first', () => {
     const logged = (date: string, sets: [number, number][]) => {
       let session = startSession('upperA', date, 'intro');

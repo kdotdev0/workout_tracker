@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowRight, ChevronDown, CircleCheck, Flame, History, Repeat } from '@lucide/vue';
-import { getExercises, workouts } from '@/domain/programme';
+import { getExercises, workouts, workoutForDate } from '@/domain/programme';
 import type { Phase, WorkoutId } from '@/domain/programme-types';
 import type { Session } from '@/domain/state';
 import { restFor, sessionProgress, weekSummary } from '@/domain/sessions';
@@ -47,6 +47,13 @@ const emit = defineEmits<{
   lighterSnooze: [];
 }>();
 
+/** Why a training day is free: its workout is on an earlier day of this week. */
+const doneEarly = computed(() => {
+  const id = workoutForDate(props.date);
+  if (!id || props.workoutId) return null;
+  const day = [...props.weekPlan].find(([day, other]) => day < props.date && other === id)?.[0];
+  return day ? { id, day } : null;
+});
 const workout = computed(() => (props.workoutId ? workouts[props.workoutId] : null));
 // An active draft wins; otherwise a finished session shows what was actually done.
 const shown = computed(() => props.session ?? props.completed);
@@ -161,6 +168,10 @@ function chooseWorkout(event: Event) {
         </p>
       </template>
       <p v-else class="text-muted-foreground text-sm leading-6">
+        <template v-if="doneEarly">
+          {{ workouts[doneEarly.id].name }} is on
+          {{ formatDate(doneEarly.day, { weekday: 'long' }) }} this week, so this day is free.
+        </template>
         Recovery is part of your programme. Supplements stay on track, even today.
       </p>
     </div>
