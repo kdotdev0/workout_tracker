@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { ChevronDown } from '@lucide/vue';
 import type { Exercise } from '@/domain/programme-types';
-import { isForearmExercise } from '@/domain/programme';
+import { forearmStart, plannedSets } from '@/domain/programme';
 import { restFor } from '@/domain/sessions';
 import ExerciseGuide from '@/components/ExerciseGuide.vue';
 import ExerciseIcon from '@/components/ExerciseIcon.vue';
@@ -25,30 +25,15 @@ interface ExerciseGroup {
 }
 
 const groups = computed<ExerciseGroup[]>(() => {
-  const firstForearm = props.exercises.findIndex(isForearmExercise);
-  if (firstForearm <= 0 || !props.exercises.slice(firstForearm).every(isForearmExercise)) {
-    return [
-      {
-        key: 'main',
-        sets: props.exercises.reduce((sum, exercise) => sum + exercise.sets, 0),
-        items: props.exercises,
-      },
-    ];
+  const start = forearmStart(props.exercises);
+  if (start === -1) {
+    return [{ key: 'main', sets: plannedSets(props.exercises), items: props.exercises }];
   }
-  const main = props.exercises.slice(0, firstForearm);
-  const forearms = props.exercises.slice(firstForearm);
+  const main = props.exercises.slice(0, start);
+  const forearms = props.exercises.slice(start);
   return [
-    {
-      key: 'main',
-      sets: main.reduce((sum, exercise) => sum + exercise.sets, 0),
-      items: main,
-    },
-    {
-      key: 'forearms',
-      label: 'Forearms',
-      sets: forearms.reduce((sum, exercise) => sum + exercise.sets, 0),
-      items: forearms,
-    },
+    { key: 'main', sets: plannedSets(main), items: main },
+    { key: 'forearms', label: 'Forearms', sets: plannedSets(forearms), items: forearms },
   ];
 });
 </script>

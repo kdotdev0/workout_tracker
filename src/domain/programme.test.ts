@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, WorkoutId } from './programme-types';
-import { getExercises, workoutForDate, workouts } from './programme';
+import { forearmStart, getExercises, workoutForDate, workouts } from './programme';
 
 const workoutIds: WorkoutId[] = ['upperA', 'lowerA', 'upperB', 'lowerB'];
 
@@ -297,5 +297,12 @@ describe('workoutForDate', () => {
     ['2026-10-25', null],
   ] as const)('schedules local calendar date %s as %s', (date, expected) => {
     expect(workoutForDate(date)).toBe(expected);
+  });
+
+  it('finds where the closing forearm block starts', () => {
+    const exercises = getExercises('upperA', 'baseline');
+    expect(exercises[forearmStart(exercises)]!.id).toBe('db-wrist-curl');
+    expect(forearmStart(exercises.slice(0, 3))).toBe(-1);
+    expect(forearmStart(exercises.toReversed())).toBe(-1); // not at the end
   });
 });

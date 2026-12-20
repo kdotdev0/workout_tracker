@@ -6,9 +6,18 @@ import { sessionSchema, setSchema, type AppState, type Session, type SetLog } fr
 import { canonicalExerciseId, LEGACY_ALTERNATIVE_SUFFIX } from './exercise-identity';
 import { formatPrescription } from './prescriptions';
 
+/** Sort order for sessions: latest day first, and the latest start first within a day. */
+export function newestFirst(first: Session, second: Session): number {
+  return second.date.localeCompare(first.date) || second.startedAt.localeCompare(first.startedAt);
+}
+
+export function loggedSets(session: Session): number {
+  return session.exercises.reduce((sum, entry) => sum + entry.logs.length, 0);
+}
+
 /** Safe to replace when switching workouts or changing the default phase. */
 export function isUntouchedSession(session: Session): boolean {
-  return session.status === 'active' && session.exercises.every((entry) => entry.logs.length === 0);
+  return session.status === 'active' && loggedSets(session) === 0;
 }
 
 export function startSession(
@@ -140,7 +149,7 @@ export function swapExercise(session: Session, exerciseId: string): Session {
 }
 
 export function finishSession(session: Session, completedAt = new Date().toISOString()): Session {
-  if (!session.exercises.some((entry) => entry.logs.length > 0)) {
+  if (!loggedSets(session)) {
     throw new Error('Record at least one set before completing a workout.');
   }
   return sessionSchema.parse({
@@ -249,10 +258,7 @@ function exposures(sessions: readonly Session[], exerciseId: string, session?: S
         !candidate.light &&
         (!session || (candidate.id !== session.id && candidate.date <= session.date)),
     )
-    .sort(
-      (first, second) =>
-        second.date.localeCompare(first.date) || second.startedAt.localeCompare(first.startedAt),
-    )
+    .sort(newestFirst)
     .flatMap((candidate) => {
       const entry = candidate.exercises.find(
         (item) => canonicalExerciseId(item.exercise.id) === canonicalExerciseId(exerciseId),

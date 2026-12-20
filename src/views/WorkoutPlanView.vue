@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowRight, ChevronDown, CircleCheck, Flame, History, Repeat } from '@lucide/vue';
-import { getExercises, workouts, workoutForDate } from '@/domain/programme';
+import { getExercises, plannedSets, workouts, workoutForDate } from '@/domain/programme';
 import type { Phase, WorkoutId } from '@/domain/programme-types';
 import type { Session } from '@/domain/state';
-import { restFor, sessionProgress, weekSummary } from '@/domain/sessions';
+import { loggedSets, restFor, sessionProgress, weekSummary } from '@/domain/sessions';
 import { formatDate, shiftDate, weekFor } from '@/domain/dates';
 import { Button } from '@/components/ui/button';
 import ExerciseProgress from '@/components/session/ExerciseProgress.vue';
@@ -76,7 +76,7 @@ const weekLabel = computed(() =>
   weekFor(props.date).includes(props.today) ? 'This week' : 'That week',
 );
 const light = computed(() => (shown.value ? !!shown.value.light : !!props.lighterStart));
-const totalSets = computed(() => exercises.value.reduce((sum, exercise) => sum + exercise.sets, 0));
+const totalSets = computed(() => plannedSets(exercises.value));
 const activePhase = computed(() => shown.value?.phase ?? props.phase);
 const warmup = computed(() =>
   shown.value
@@ -115,7 +115,7 @@ const minutes = computed(
 );
 
 function cancelWorkout() {
-  const sets = props.session?.exercises.reduce((sum, entry) => sum + entry.logs.length, 0);
+  const sets = props.session ? loggedSets(props.session) : 0;
   const text = `Cancel this workout? ${sets === 1 ? 'The set' : `The ${sets} sets`} you logged will be deleted.`;
   if (!sets || window.confirm(text)) emit('cancel');
 }

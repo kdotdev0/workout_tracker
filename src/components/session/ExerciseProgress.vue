@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Session } from '@/domain/state';
-import { isForearmExercise } from '@/domain/programme';
+import { forearmStart } from '@/domain/programme';
 import { isExerciseComplete } from '@/domain/sessions';
 
 const props = defineProps<{ exercises: Session['exercises']; selected?: number }>();
 const emit = defineEmits<{ select: [index: number] }>();
 
-const forearmBreakIndex = computed(() => {
-  const index = props.exercises.findIndex((item) => isForearmExercise(item.exercise));
-  return index > 0 && props.exercises.slice(index).every((item) => isForearmExercise(item.exercise))
-    ? index
-    : -1;
-});
+const forearmBreakIndex = computed(() =>
+  forearmStart(props.exercises.map((item) => item.exercise)),
+);
 </script>
 
 <template>

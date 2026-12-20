@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import { ChevronDown, Dumbbell } from '@lucide/vue';
 import type { Session } from '@/domain/state';
 import { formatDate } from '@/domain/dates';
-import { formatSet, sessionProgress } from '@/domain/sessions';
-import { isForearmExercise, workouts } from '@/domain/programme';
+import { formatSet, loggedSets, newestFirst, sessionProgress } from '@/domain/sessions';
+import { forearmStart, workouts } from '@/domain/programme';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ExerciseProgress from '@/components/session/ExerciseProgress.vue';
@@ -14,22 +14,18 @@ const props = defineProps<{ sessions: Session[] }>();
 const emit = defineEmits<{ resume: [id: string]; plan: [] }>();
 
 const entries = computed(() =>
-  [...props.sessions]
-    .sort(
-      (first, second) =>
-        second.date.localeCompare(first.date) || second.startedAt.localeCompare(first.startedAt),
-    )
-    .map((session) => {
-      const progress = sessionProgress(session);
-      const status =
-        session.status === 'active'
-          ? 'In progress'
-          : progress.done < progress.total
-            ? 'Completed · partial'
-            : 'Completed';
-      const recordedSets = session.exercises.reduce((sum, item) => sum + item.logs.length, 0);
-      return { session, progress, status, recordedSets };
-    }),
+  props.sessions.toSorted(newestFirst).map((session) => {
+    const progress = sessionProgress(session);
+    const status =
+      session.status === 'active'
+        ? 'In progress'
+        : progress.done < progress.total
+          ? 'Completed · partial'
+          : 'Completed';
+    const recordedSets = loggedSets(session);
+    const forearmsFrom = forearmStart(session.exercises.map((item) => item.exercise));
+    return { session, progress, status, recordedSets, forearmsFrom };
+  }),
 );
 </script>
 
@@ -54,7 +50,7 @@ const entries = computed(() =>
   </div>
 
   <details
-    v-for="{ session, progress, status, recordedSets } in entries"
+    v-for="{ session, progress, status, recordedSets, forearmsFrom } in entries"
     :key="session.id"
     class="group bg-card surface-edge rounded-2xl"
   >
@@ -97,14 +93,7 @@ const entries = computed(() =>
         retained
       </p>
       <template v-for="(item, index) in session.exercises" :key="item.exercise.id">
-        <div
-          v-if="
-            index > 0 &&
-            isForearmExercise(item.exercise) &&
-            !isForearmExercise(session.exercises[index - 1]!.exercise)
-          "
-          class="flex items-center gap-3 pt-1"
-        >
+        <div v-if="index === forearmsFrom" class="flex items-center gap-3 pt-1">
           <span class="text-muted-foreground text-xs font-medium">Forearms</span>
           <span class="bg-border/60 h-px flex-1" aria-hidden="true" />
         </div>

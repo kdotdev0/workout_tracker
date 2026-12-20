@@ -4,7 +4,12 @@ import { ArrowLeft, BellRing, ChevronLeft, ChevronRight, Timer, TrendingUp } fro
 import { useIntersectionObserver } from '@vueuse/core';
 import { formatDate } from '@/domain/dates';
 import { isForearmExercise, workouts } from '@/domain/programme';
-import { improvedExercises, isExerciseComplete, sessionProgress } from '@/domain/sessions';
+import {
+  improvedExercises,
+  isExerciseComplete,
+  loggedSets,
+  sessionProgress,
+} from '@/domain/sessions';
 import type { Session, SetLog } from '@/domain/state';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,9 +50,7 @@ const confirmingFinish = shallowRef(false);
 const entry = computed(() => props.session.exercises[selected.value]!);
 const progress = computed(() => sessionProgress(props.session));
 const allDone = computed(() => progress.value.done === progress.value.total);
-const setsLogged = computed(() =>
-  props.session.exercises.reduce((total, item) => total + item.logs.length, 0),
-);
+const setsLogged = computed(() => loggedSets(props.session));
 // Start to last saved set; a session resumed on another day has no meaningful length.
 const minutesTrained = computed(() => {
   const times = props.session.exercises.flatMap((item) => item.logs.map((log) => log.loggedAt));

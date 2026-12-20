@@ -790,6 +790,16 @@ export function isForearmExercise(exercise: Pick<Exercise, 'primary'>): boolean 
   return exercise.primary.includes('Forearms');
 }
 
+/** Where the closing block of forearm exercises starts, or -1 without one. */
+export function forearmStart(exercises: readonly Pick<Exercise, 'primary'>[]): number {
+  const start = exercises.findIndex(isForearmExercise);
+  return start > 0 && exercises.slice(start).every(isForearmExercise) ? start : -1;
+}
+
+export function plannedSets(exercises: readonly Pick<Exercise, 'sets'>[]): number {
+  return exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
+}
+
 export function workoutForDate(date: string): WorkoutId | null {
   const weekday = new Date(`${date}T12:00:00`).getDay();
   return (
