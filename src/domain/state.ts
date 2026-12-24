@@ -149,9 +149,20 @@ export const stateSchema = z
       .strictObject({
         startDate: date.nullable(),
         dailyTarget: z.number().int().min(1).max(MAX_PUSHUPS_PER_ENTRY),
+        // Targets replaced by a later change, oldest first: each applied to days before `until`.
+        // Older saves have none, so their past days count against the current target.
+        earlierTargets: z
+          .array(
+            z.strictObject({
+              until: date,
+              dailyTarget: z.number().int().min(1).max(MAX_PUSHUPS_PER_ENTRY),
+            }),
+          )
+          .max(1000)
+          .default([]),
         entries: z.array(pushupSchema).max(100000),
       })
-      .default({ startDate: null, dailyTarget: 100, entries: [] }),
+      .default({ startDate: null, dailyTarget: 100, earlierTargets: [], entries: [] }),
     // Days the user chose not to train. Older saves have none.
     skipped: z.array(date).max(10000).default([]),
     // When a backup was last downloaded on this device. Older saves have none.
@@ -210,7 +221,7 @@ export function emptyState(): AppState {
     },
     sessions: [],
     intakes: [],
-    pushups: { startDate: null, dailyTarget: 100, entries: [] },
+    pushups: { startDate: null, dailyTarget: 100, earlierTargets: [], entries: [] },
     skipped: [],
     lastBackupAt: null,
     lighterWeeks: [],

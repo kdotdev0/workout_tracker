@@ -104,7 +104,7 @@ const statTiles = computed(() => [
         :day="day"
         :day-number="dayIndex + 1"
         :date="selected"
-        :target="challenge.dailyTarget"
+        :target="day?.target ?? challenge.dailyTarget"
         :busy="busy"
         @add="(date, reps, onSaved) => emit('add', date, reps, onSaved)"
         @undo="emit('undo', $event)"

@@ -13,7 +13,9 @@ export function usePushups({ state, today, update, notify }: Deps) {
     return update((current) => ({ ...current, pushups: change(current.pushups) }));
   }
   async function startPushups(dailyTarget: number) {
-    if (await save(() => ({ startDate: today.value, dailyTarget, entries: [] })))
+    if (
+      await save(() => ({ startDate: today.value, dailyTarget, earlierTargets: [], entries: [] }))
+    )
       notify('Tracking started. Day 1 is today.');
   }
   async function addPushups(day: string, reps: number) {
@@ -44,11 +46,26 @@ export function usePushups({ state, today, update, notify }: Deps) {
       notify('Last push-up entry removed.');
   }
   async function setPushupTarget(dailyTarget: number) {
-    if (await save((pushups) => ({ ...pushups, dailyTarget })))
+    // Days before today keep the target they had.
+    const until = today.value;
+    if (
+      await save((pushups) => ({
+        ...pushups,
+        dailyTarget,
+        earlierTargets: [...pushups.earlierTargets, { until, dailyTarget: pushups.dailyTarget }],
+      }))
+    )
       notify(`Daily target set to ${dailyTarget}.`);
   }
   async function resetPushups() {
-    if (await save((pushups) => ({ ...pushups, startDate: today.value, entries: [] })))
+    if (
+      await save((pushups) => ({
+        ...pushups,
+        startDate: today.value,
+        earlierTargets: [],
+        entries: [],
+      }))
+    )
       notify('Push-up history cleared. Day 1 is today.');
   }
   return { startPushups, addPushups, undoPushups, setPushupTarget, resetPushups };

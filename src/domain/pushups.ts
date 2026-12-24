@@ -13,7 +13,17 @@ type DayState = 'done' | 'partial' | 'missed' | 'today' | 'upcoming' | 'before';
 export interface ChallengeDay {
   date: string;
   reps: number;
+  /** The daily target that applied on this date. */
+  target: number;
   state: DayState;
+}
+
+/** The target in force on `date`: the first replaced one still running then, else the current one. */
+export function targetOn(challenge: Challenge, date: string): number {
+  return (
+    challenge.earlierTargets.find((earlier) => date < earlier.until)?.dailyTarget ??
+    challenge.dailyTarget
+  );
 }
 
 /** Totals per date, so several logged sets on one day add up. */
@@ -25,10 +35,11 @@ function repsByDate(entries: Challenge['entries']): Map<string, number> {
 
 function dayFor(challenge: Challenge, totals: Map<string, number>, date: string, today: string) {
   const reps = totals.get(date) ?? 0;
+  const target = targetOn(challenge, date);
   const state: DayState =
     !challenge.startDate || date < challenge.startDate
       ? 'before'
-      : reps >= challenge.dailyTarget
+      : reps >= target
         ? 'done'
         : date > today
           ? 'upcoming'
@@ -37,7 +48,7 @@ function dayFor(challenge: Challenge, totals: Map<string, number>, date: string,
             : reps > 0
               ? 'partial'
               : 'missed';
-  return { date, reps, state };
+  return { date, reps, target, state };
 }
 
 /** Every day from the start date up to today. No end date: the habit is open-ended. */

@@ -11,6 +11,7 @@ const entry = (date: string, reps: number) => ({
 const challenge = (entries: ReturnType<typeof entry>[]) => ({
   startDate: '2026-11-01',
   dailyTarget: 100,
+  earlierTargets: [],
   entries,
 });
 
@@ -36,6 +37,27 @@ describe('daily push-ups', () => {
     expect(stats).toMatchObject({ dayNumber: 5, completed: 3, total: 350, streak: 2, best: 2 });
   });
 
+  it('scores each day against the target that applied then', () => {
+    // 50 until 3 Nov, 80 on 3 Nov, 120 from 4 Nov (two changes on 3 Nov keep the older one).
+    const raised = {
+      ...challenge([entry('2026-11-01', 50), entry('2026-11-02', 50), entry('2026-11-03', 80)]),
+      dailyTarget: 120,
+      earlierTargets: [
+        { until: '2026-11-03', dailyTarget: 50 },
+        { until: '2026-11-03', dailyTarget: 60 },
+        { until: '2026-11-04', dailyTarget: 80 },
+      ],
+    };
+    const days = challengeDays(raised, '2026-11-04');
+    expect(days.map((day) => [day.target, day.state])).toEqual([
+      [50, 'done'],
+      [50, 'done'],
+      [80, 'done'],
+      [120, 'today'],
+    ]);
+    expect(challengeStats(days, '2026-11-04').streak).toBe(3);
+  });
+
   it('loads older backups that have no tracker yet', () => {
     const { pushups: _, ...old } = emptyState();
     const backup = JSON.parse(encodeBackup(emptyState()));
@@ -43,6 +65,7 @@ describe('daily push-ups', () => {
     expect(parseBackup(JSON.stringify(backup)).data.pushups).toEqual({
       startDate: null,
       dailyTarget: 100,
+      earlierTargets: [],
       entries: [],
     });
   });

@@ -39,7 +39,7 @@ function chooseDay(item: ChallengeDay) {
 
 function dayLabel(item: ChallengeDay) {
   const when = formatDate(item.date, { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${when}: ${item.reps} of ${props.challenge.dailyTarget} push-ups`;
+  return `${when}: ${item.reps} of ${item.target} push-ups`;
 }
 </script>
 

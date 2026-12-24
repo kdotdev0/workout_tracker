@@ -308,6 +308,40 @@ describe('working app integration', () => {
     await vi.waitFor(() => expect(wrapper.text()).toContain('Backup restored on this device.'));
   });
 
+  it('keeps earlier push-up days scored against their own target when it is raised', async () => {
+    vi.setSystemTime(new Date(2026, 10, 3, 9));
+    const entry = (date: string) => ({
+      id: crypto.randomUUID(),
+      date,
+      reps: 50,
+      recordedAt: `${date}T08:00:00.000Z`,
+    });
+    const database = await openDB(databaseName, 1, {
+      upgrade: (entry) => entry.createObjectStore('records'),
+    });
+    const pushups = {
+      startDate: '2026-11-01',
+      dailyTarget: 50,
+      earlierTargets: [],
+      entries: [entry('2026-11-01'), entry('2026-11-02')],
+    };
+    await database.put('records', { ...emptyState(), pushups }, 'state');
+    database.close();
+    const wrapper = await app();
+    await button(wrapper, 'Push-ups').trigger('click');
+    await wrapper.get('#pushup-daily').setValue('60');
+    await wrapper.get<HTMLInputElement>('#pushup-daily').element.form!.requestSubmit();
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Daily target set to 60.'));
+    expect(wrapper.find('[aria-label="Mon 2 Nov: 50 of 50 push-ups"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="Tue 3 Nov: 0 of 60 push-ups"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('60 to go');
+    expect((await savedData()).pushups.earlierTargets).toEqual([
+      { until: '2026-11-03', dailyTarget: 50 },
+    ]);
+    const tiles = wrapper.findAll('dl > div').map((tile) => tile.text().replace(/\s+/g, ''));
+    expect(tiles).toContain('streak2'); // label comes first in the page, shown below the number
+  });
+
   it('tracks daily push-ups: start, log, undo, start over', async () => {
     const wrapper = await app();
     await button(wrapper, 'Push-ups').trigger('click');

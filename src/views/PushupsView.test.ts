@@ -5,7 +5,7 @@ import PushupsView from './PushupsView.vue';
 function tracker() {
   return mount(PushupsView, {
     props: {
-      challenge: { startDate: '2026-08-01', dailyTarget: 100, entries: [] },
+      challenge: { startDate: '2026-08-01', dailyTarget: 100, earlierTargets: [], entries: [] },
       today: '2026-11-03',
       busy: false,
     },
@@ -120,7 +120,7 @@ describe('push-up calendar date selection', () => {
     await wrapper.setProps({ today: '2026-11-05' });
     expect(selectedDate(wrapper)).toBe('2026-11-01');
     await wrapper.setProps({
-      challenge: { startDate: '2026-11-05', dailyTarget: 100, entries: [] },
+      challenge: { startDate: '2026-11-05', dailyTarget: 100, earlierTargets: [], entries: [] },
     });
     expect(selectedDate(wrapper)).toBe('2026-11-05');
     expect(wrapper.text()).toContain('Day 1');

@@ -23,7 +23,9 @@ function reset() {
         action="Save"
         @submit="emit('target', $event)"
       />
-      <p class="text-muted-foreground text-xs">Changing the target re-scores every day.</p>
+      <p class="text-muted-foreground text-xs">
+        A new target counts from today. Earlier days keep theirs.
+      </p>
       <Button
         v-if="!confirmingReset"
         variant="ghost"
