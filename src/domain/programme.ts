@@ -1,6 +1,7 @@
 import type { Exercise, Phase, Workout, WorkoutId } from './programme-types';
 
 import { formatPrescription } from './prescriptions';
+import { canonicalExerciseId, LEGACY_ALTERNATIVE_SUFFIX } from './exercise-identity';
 import type { MovementPrescription } from './programme-types';
 
 type Movement = Omit<Exercise, 'sets' | 'min' | 'max' | 'alternative'> & {
@@ -807,4 +808,68 @@ export function workoutForDate(date: string): WorkoutId | null {
       weekday
     ] ?? null
   );
+}
+
+/** Compatibility only: older saved alternatives contain display text rather than typed fields. */
+function legacyLoadKind(name: string): Exercise['loadKind'] {
+  if (/smith/i.test(name)) return 'smith';
+  if (/unica|machine/i.test(name)) return 'machine';
+  if (/cable/i.test(name)) return 'cable';
+  if (/\bDB\b|dumbbell/i.test(name)) return 'dumbbell';
+  if (/barbell/i.test(name)) return 'barbell';
+  return 'bodyweight';
+}
+
+/** New prescriptions are structured. Display-text parsing is confined to older saved sessions. */
+export function alternativeOf(exercise: Exercise): Exercise {
+  const { name, prescription, note, movement } = exercise.alternative;
+  const legacy = movement ? null : /(\d+) × (\d+)–(\d+) (reps|s)(\/side|\/leg)?/.exec(prescription);
+  if (!movement && !legacy) throw new Error(`Unreadable alternative prescription: ${prescription}`);
+  const details = movement ?? {
+    id: canonicalExerciseId(`${exercise.id}${LEGACY_ALTERNATIVE_SUFFIX}`),
+    min: Number(legacy![2]),
+    max: Number(legacy![3]),
+    unit: legacy![4] === 's' ? ('seconds' as const) : ('reps' as const),
+    perSide: !!legacy![5],
+    loadKind: legacyLoadKind(name),
+  };
+  return {
+    ...exercise,
+    ...details,
+    name,
+    sets: legacy ? Number(legacy[1]) : exercise.sets,
+    equipment: name,
+    cues: [note],
+    alternative: {
+      name: exercise.name,
+      prescription: formatPrescription(exercise.sets, exercise),
+      note: 'The programmed exercise.',
+      movement: {
+        id: exercise.id,
+        min: exercise.min,
+        max: exercise.max,
+        unit: exercise.unit,
+        perSide: exercise.perSide,
+        loadKind: exercise.loadKind,
+      },
+    },
+  };
+}
+
+// The old reverse display string omitted /side even for these unilateral originals.
+// Keep this historical metadata separate from future programme changes.
+const legacyUnilateralOriginals = new Set([
+  'one-arm-cable-overhead-triceps-extension',
+  'supported-single-leg-standing-db-calf-raise',
+  'db-stationary-split-squat',
+  'cable-anti-rotation-press',
+]);
+
+export function restoreLegacyOriginal(exercise: Exercise): Exercise {
+  const id = exercise.id.slice(0, -LEGACY_ALTERNATIVE_SUFFIX.length);
+  return {
+    ...alternativeOf(exercise),
+    id,
+    perSide: exercise.alternative.movement?.perSide ?? legacyUnilateralOriginals.has(id),
+  };
 }
