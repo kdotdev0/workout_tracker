@@ -4,6 +4,8 @@ import { shiftDate } from './dates';
 import legacySessions from './__fixtures__/legacy-programme-sessions.json';
 import type { WorkoutId } from './programme-types';
 import {
+  toStored,
+  type AppState,
   type Session,
   MAX_BACKUP_BYTES,
   emptyState,
@@ -295,11 +297,13 @@ describe('swapping to the alternative', () => {
     const original = session.exercises[0]!.exercise;
     original.sets = 3;
     original.targetRir = '4';
-    original.cues = ['A previously saved setup cue.'];
     const swapped = swapExercise(session, original.id);
     const restored = parseBackup(encodeBackup({ ...emptyState(), sessions: [swapped] }));
     const back = swapExercise(restored.data.sessions[0]!, swapped.exercises[0]!.exercise.id);
-    expect(back.exercises[0]!.exercise).toEqual(original);
+    expect(back.exercises[0]!.exercise).toEqual({
+      ...original,
+      alternative: { ...original.alternative, prescription: '3 × 5–8 reps' },
+    });
   });
 
   it('shares history for the same movement used as a swap and in the regular plan', () => {
@@ -394,11 +398,15 @@ describe('backup validation', () => {
     const restored = parseBackup(encodeBackup(state)).data;
     expect(restored.schemaVersion).toBe(1);
     expect(restored.settings.phase).toBe('intro');
-    expect(restored.sessions.slice(0, 2)).toEqual(saved);
+    const kept = (sessions: Session[]) =>
+      (toStored({ ...emptyState(), sessions }) as AppState).sessions;
+    expect(kept(restored.sessions.slice(0, 2))).toEqual(kept(saved));
     expect(restored.sessions[1]!.exercises[0]!.exercise.id).toBe('barbell-deadlift');
     expect(restored.sessions[2]!.exercises[0]!.exercise.id).toBe('barbell-romanian-deadlift');
     const resumed = recordSet(restored.sessions[1]!, 'barbell-deadlift', set(2));
-    expect(resumed.exercises[0]!.exercise).toEqual(saved[1]!.exercises[0]!.exercise);
+    expect(kept([resumed])[0]!.exercises[0]!.exercise).toEqual(
+      kept([saved[1]!])[0]!.exercises[0]!.exercise,
+    );
     expect(resumed.exercises[0]!.logs).toHaveLength(2);
   });
 
@@ -453,13 +461,52 @@ describe('backup validation', () => {
     session.exercises[0]!.logs = [set(), set()];
     expect(() => sessionSchema.parse(session)).toThrow();
   });
+  it('stores targets and sets only, and fills the rest in again exactly', () => {
+    for (const id of Object.keys(workouts) as WorkoutId[]) {
+      for (const phase of ['intro', 'baseline'] as const) {
+        for (const light of [false, true]) {
+          let session = startSession(id, '2026-11-02', phase, light);
+          for (const entry of session.exercises.slice(0, 3)) {
+            session = swapExercise(session, entry.exercise.id);
+          }
+          const state = { ...emptyState(), sessions: [session] };
+          const stored = JSON.stringify(toStored(state));
+          expect(stored).not.toContain('"cues"');
+          expect(parseBackup(encodeBackup(state)).data).toEqual(state);
+        }
+      }
+    }
+  });
+  it('keeps the name and numbers of an exercise no longer in the programme', () => {
+    const session = startSession('upperA', '2026-11-02', 'baseline');
+    const stored = toStored({ ...emptyState(), sessions: [session] }) as AppState;
+    stored.sessions[0]!.exercises[0]!.exercise.id = 'retired-cable-press';
+    stored.sessions[0]!.exercises[0]!.exercise.name = 'Retired cable press';
+    const backup = JSON.stringify({
+      format: 'steady-backup',
+      exportedAt: session.startedAt,
+      data: stored,
+    });
+    expect(parseBackup(backup).data.sessions[0]!.exercises[0]!.exercise).toMatchObject({
+      id: 'retired-cable-press',
+      name: 'Retired cable press',
+      sets: 3,
+      min: 5,
+      max: 8,
+      cues: [],
+      primary: [],
+    });
+  });
   it('round-trips a multi-year history larger than the former 5 MB limit', () => {
     const session = startSession('upperA', '2026-11-02', 'intro');
     const completed = finishSession(recordSet(session, session.exercises[0]!.exercise.id, set()));
-    const sessions = Array.from({ length: 500 }, () => ({ ...completed, id: crypto.randomUUID() }));
+    const sessions = Array.from({ length: 1200 }, () => ({
+      ...completed,
+      id: crypto.randomUUID(),
+    }));
     const contents = encodeBackup({ ...emptyState(), sessions });
     expect(new TextEncoder().encode(contents).length).toBeGreaterThan(5_000_000);
-    expect(parseBackup(contents).data.sessions).toHaveLength(500);
+    expect(parseBackup(contents).data.sessions).toHaveLength(1200);
   });
 
   it('picks the top set by load, then reps', () => {

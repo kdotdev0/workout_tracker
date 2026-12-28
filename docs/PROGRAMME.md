@@ -1,6 +1,6 @@
 # Four-day muscle-gain and strength programme
 
-Updated: 14 November 2026. Approved replacement for new sessions. Existing saved sessions retain their own exercise snapshots, loads, alternatives, phase and prescriptions.
+Updated: 14 November 2026. Approved replacement for new sessions. Existing saved sessions retain their own exercise names, loads, swaps, phase and prescriptions.
 
 ## Selection principles
 

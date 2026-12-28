@@ -4,7 +4,16 @@ import { deleteDB, openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TrainingApp from './TrainingApp.vue';
 import { finishSession, recordSet, startSession } from '../domain/sessions';
-import { emptyState, encodeBackup, sessionSchema, type AppState } from '../domain/state';
+import {
+  emptyState,
+  encodeBackup,
+  fromStored,
+  sessionSchema,
+  stateSchema,
+  toStored,
+  type AppState,
+  type Session,
+} from '../domain/state';
 import legacySessions from '../domain/__fixtures__/legacy-programme-sessions.json';
 import { WorkoutDatabase } from '../storage/database';
 
@@ -42,8 +51,11 @@ async function savedData(): Promise<AppState> {
   const database = await openDB(databaseName, 1);
   const data = await database.get('records', 'state');
   database.close();
-  return data;
+  return data === undefined ? data : stateSchema.parse(fromStored(data));
 }
+/** What is kept of a session on the phone: targets and sets, not the programme's text. */
+const kept = (session: Session) =>
+  (toStored({ ...emptyState(), sessions: [session] }) as AppState).sessions[0];
 async function begin(wrapper: VueWrapper, date = '2026-11-02') {
   await wrapper.get('input[type="date"]').setValue(date);
   await button(wrapper, 'Start workout').trigger('click');
@@ -126,12 +138,10 @@ describe('working app integration', () => {
     // Focus mode: no tab bar mid-workout.
     expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(false);
     const saved = await savedData();
-    expect(saved.sessions[0]).toEqual(sessions[0]);
-    expect(saved.sessions[1]).toEqual({
-      ...sessions[1],
-      status: 'completed',
-      completedAt: '2026-11-13T10:05:00.000Z',
-    });
+    expect(kept(saved.sessions[0]!)).toEqual(kept(sessions[0]!));
+    expect(kept(saved.sessions[1]!)).toEqual(
+      kept({ ...sessions[1]!, status: 'completed', completedAt: '2026-11-13T10:05:00.000Z' }),
+    );
     expect(saved.settings.phase).toBe('intro');
     expect(
       saved.sessions

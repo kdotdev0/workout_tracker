@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { validDate } from './dates';
 import { MAX_PUSHUPS_PER_ENTRY } from './limits';
+import { alternativeOf, restoreLegacyOriginal, workouts } from './programme';
+import { LEGACY_ALTERNATIVE_SUFFIX } from './exercise-identity';
+import { formatPrescription } from './prescriptions';
 
 const date = z.string().refine(validDate, 'Invalid local calendar date');
 const timestamp = z.iso.datetime();
@@ -48,6 +51,145 @@ export const exerciseSchema = z
     }),
   })
   .refine((exercise) => exercise.min <= exercise.max, 'Invalid repetition range');
+
+/** What a saved workout keeps per exercise: who it was and that day's targets. */
+const storedExerciseSchema = z.strictObject({
+  id: text,
+  name: text,
+  sets: z.number().int().min(1).max(20),
+  min: positive,
+  max: positive,
+  unit: unitSchema,
+  perSide: z.boolean(),
+  restSeconds: z.number().int().min(1).max(3600),
+  targetRir: text,
+  loadKind: loadKindSchema,
+});
+type Exercise = z.infer<typeof exerciseSchema>;
+type StoredExercise = z.infer<typeof storedExerciseSchema>;
+
+let templates: Map<string, Exercise> | undefined;
+/** Today's programme and its alternatives, by exercise id: the source of cues, muscles and text. */
+function template(id: string): Exercise | undefined {
+  if (!templates) {
+    const programmed = Object.values(workouts).flatMap((workout) => workout.exercises);
+    templates = new Map(programmed.map((exercise) => [exercise.id, exercise]));
+    for (const exercise of programmed) {
+      const alternative = alternativeOf(exercise);
+      if (!templates.has(alternative.id)) templates.set(alternative.id, alternative);
+    }
+  }
+  const found = templates.get(id);
+  if (found || !id.endsWith(LEGACY_ALTERNATIVE_SUFFIX)) return found;
+  const base = templates.get(id.slice(0, -LEGACY_ALTERNATIVE_SUFFIX.length));
+  return base && { ...alternativeOf(base), id };
+}
+
+function slimExercise(exercise: Exercise): StoredExercise {
+  const { id, name, sets, min, max, unit, perSide, restSeconds, targetRir, loadKind } = exercise;
+  return { id, name, sets, min, max, unit, perSide, restSeconds, targetRir, loadKind };
+}
+
+/** Saved targets over today's programme text. Retired exercises keep their name and numbers only. */
+function expandExercise(record: unknown, original?: unknown): unknown {
+  // Saves made before item 13 hold the full exercise; leave those for the full schema to check.
+  if (typeof record !== 'object' || record === null || 'cues' in record) return record;
+  const saved = storedExerciseSchema.parse(record);
+  const { id, min, max, unit, perSide, loadKind } = saved;
+  // A swapped-in exercise is rebuilt from its own original: several share one alternative id.
+  const swappedFrom = original ? alternativeOf(original as Exercise) : undefined;
+  const base = (swappedFrom?.id === id ? swappedFrom : template(id)) ?? {
+    restLabel: saved.restSeconds < 60 ? `${saved.restSeconds} s` : `${saved.restSeconds / 60} min`,
+    equipment: saved.name,
+    primary: [],
+    supporting: [],
+    cues: [],
+    alternative: {
+      name: saved.name,
+      prescription: '',
+      note: '',
+      movement: { id, min, max, unit, perSide, loadKind },
+    },
+  };
+  const { movement } = base.alternative;
+  return {
+    ...base,
+    ...saved,
+    alternative: {
+      ...base.alternative,
+      prescription: movement
+        ? formatPrescription(saved.sets, movement)
+        : base.alternative.prescription,
+    },
+  };
+}
+
+function mapSessionExercises(
+  record: unknown,
+  change: (exercise: never, original?: unknown) => unknown,
+): unknown {
+  if (typeof record !== 'object' || record === null || !('sessions' in record)) return record;
+  const { sessions } = record;
+  if (!Array.isArray(sessions)) return record;
+  return {
+    ...record,
+    sessions: sessions.map((session) =>
+      typeof session !== 'object' || session === null || !Array.isArray(session.exercises)
+        ? session
+        : {
+            ...session,
+            exercises: session.exercises.map((entry: Record<string, unknown>) => {
+              if (typeof entry !== 'object' || entry === null) return entry;
+              const original =
+                entry.originalExercise === undefined
+                  ? undefined
+                  : change(entry.originalExercise as never);
+              return {
+                ...entry,
+                exercise: change(entry.exercise as never, original),
+                ...(original !== undefined && { originalExercise: original }),
+              };
+            }),
+          },
+    ),
+  };
+}
+
+/** The record as written to the phone or a backup file: sessions keep targets and sets only. */
+export function toStored(state: AppState): unknown {
+  return mapSessionExercises(
+    {
+      ...state,
+      // Old swaps kept their reverse targets only in the alternative's text, which is not stored.
+      sessions: state.sessions.map((session) => ({
+        ...session,
+        exercises: session.exercises.map((entry) =>
+          entry.exercise.id.endsWith(LEGACY_ALTERNATIVE_SUFFIX) && !entry.originalExercise
+            ? { ...entry, originalExercise: restoreLegacyOriginal(entry.exercise) }
+            : entry,
+        ),
+      })),
+    },
+    (exercise: Exercise) => slimExercise(exercise),
+  );
+}
+
+/** A stored record with each slim exercise filled in again, ready for `stateSchema`. */
+export function fromStored(record: unknown): unknown {
+  return mapSessionExercises(record, (exercise: unknown, original) =>
+    expandExercise(exercise, original),
+  );
+}
+
+/** True when the record still holds full exercise copies from before item 13. */
+export function hasFullCopies(record: unknown): boolean {
+  let full = false;
+  mapSessionExercises(record, (exercise: unknown) => {
+    full ||= typeof exercise === 'object' && exercise !== null && 'cues' in exercise;
+    return exercise;
+  });
+  return full;
+}
 
 const sideReps = z.number().int().min(1).max(3600);
 export const setSchema = z.strictObject({
@@ -252,7 +394,12 @@ function checkBackupSize(contents: string) {
 
 export function parseBackup(contents: string): Backup {
   checkBackupSize(contents);
-  return backupSchema.parse(JSON.parse(contents));
+  const backup: unknown = JSON.parse(contents);
+  return backupSchema.parse(
+    typeof backup === 'object' && backup !== null && 'data' in backup
+      ? { ...backup, data: fromStored(backup.data) }
+      : backup,
+  );
 }
 
 /** Backup file around a record the app cannot read, so a fixed version can still restore it. */
@@ -266,15 +413,12 @@ export function encodeRescue(record: unknown): string {
 }
 
 export function encodeBackup(state: AppState): string {
-  const contents = JSON.stringify(
-    backupSchema.parse({
-      format: 'steady-backup',
-      exportedAt: new Date().toISOString(),
-      data: state,
-    }),
-    null,
-    2,
-  );
+  const backup = backupSchema.parse({
+    format: 'steady-backup',
+    exportedAt: new Date().toISOString(),
+    data: state,
+  });
+  const contents = JSON.stringify({ ...backup, data: toStored(backup.data) }, null, 2);
   checkBackupSize(contents);
   return contents;
 }

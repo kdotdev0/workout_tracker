@@ -16,7 +16,7 @@ Live: https://kdotdev0.github.io/workout_tracker/
 
 ## Programme
 
-The approved four-day prescription, weekly volume, exercise-selection evidence and progression rules are in [the programme reference](docs/PROGRAMME.md). The target baseline is 68 working sets; Introduction remains 56 sets at 3 RIR. Programme updates apply to new sessions, while saved sessions keep their snapshots. Exercise guides include a read-only “Why this exercise” disclosure with linked primary research.
+The approved four-day prescription, weekly volume, exercise-selection evidence and progression rules are in [the programme reference](docs/PROGRAMME.md). The target baseline is 68 working sets; Introduction remains 56 sets at 3 RIR. Programme updates apply to new sessions, while saved sessions keep their own sets, reps, rest and effort targets. Exercise guides include a read-only “Why this exercise” disclosure with linked primary research.
 
 ## Code organisation
 
@@ -37,7 +37,7 @@ Alternatives use structured movement IDs and prescriptions. New swaps retain the
 ## How it works
 
 - **Storage:** everything is kept in IndexedDB on the device. Nothing leaves the browser. Clearing site data or changing the web address loses access, so export regularly.
-- **Sessions:** starting a workout snapshots its prescription, so programme changes never rewrite history. Finished sessions are read-only.
+- **Sessions:** starting a workout saves its targets (sets, rep range, rest, effort), so programme changes never rewrite what was prescribed or logged. Names stay with the session; cues, muscles and equipment come from the current programme. Finished sessions are read-only.
 - **Safety:** every write is validated with zod and versioned. Writes from a stale tab are rejected rather than overwriting newer data. Restore replaces the data; it doesn't merge.
 - **Offline:** a service worker caches the app, illustrations and muscle maps. Demo videos need a connection.
 

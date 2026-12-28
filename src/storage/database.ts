@@ -1,5 +1,16 @@
 import { openDB, type IDBPDatabase } from 'idb';
-import { emptyState, encodeBackup, stateSchema, type AppState } from '../domain/state';
+import {
+  emptyState,
+  encodeBackup,
+  fromStored,
+  hasFullCopies,
+  stateSchema,
+  toStored,
+  type AppState,
+} from '../domain/state';
+
+/** The record as it was before saved workouts were slimmed, kept untouched as a fallback. */
+const FULL_COPY = 'state-before-slim';
 
 class RevisionConflict extends Error {
   constructor() {
@@ -25,7 +36,7 @@ export class WorkoutDatabase {
 
   async load(): Promise<AppState> {
     const record = await this.raw();
-    return record === undefined ? emptyState() : stateSchema.parse(record);
+    return record === undefined ? emptyState() : stateSchema.parse(fromStored(record));
   }
 
   async save(next: AppState, expectedRevision: number): Promise<AppState> {
@@ -39,13 +50,16 @@ export class WorkoutDatabase {
     const database = await this.database;
     const transaction = database.transaction('records', 'readwrite');
     const record = await transaction.store.get('state');
-    const current = record === undefined ? emptyState() : stateSchema.parse(record);
+    const current = record === undefined ? emptyState() : stateSchema.parse(fromStored(record));
     if (current.revision !== expectedRevision) {
       transaction.abort();
       await transaction.done.catch(() => undefined);
       throw new RevisionConflict();
     }
-    await transaction.store.put(saved, 'state');
+    if (hasFullCopies(record) && (await transaction.store.getKey(FULL_COPY)) === undefined) {
+      await transaction.store.put(record, FULL_COPY);
+    }
+    await transaction.store.put(toStored(saved), 'state');
     await transaction.done;
     return saved;
   }

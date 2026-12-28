@@ -39,6 +39,22 @@ describe('durable storage', () => {
     expect(await reopened.load()).toEqual(saved);
     expect((await reopened.load()).sessions[0]!.exercises[0]!.logs[0]!.reps).toBe(7);
   });
+  it('slims an old full record on the next save and keeps the old one untouched', async () => {
+    const name = `steady-test-${crypto.randomUUID()}`;
+    const instance = database(name);
+    const session = startSession('lowerA', '2026-11-03', 'baseline');
+    const old = { ...emptyState(), revision: 4, sessions: [session] };
+    const raw = await openDB(name, 1, { upgrade: (db) => db.createObjectStore('records') });
+    await raw.put('records', old, 'state');
+    expect(await instance.load()).toEqual(old);
+    const saved = await instance.save(old, 4);
+    expect(JSON.stringify(await raw.get('records', 'state'))).not.toContain('"cues"');
+    expect(await raw.get('records', 'state-before-slim')).toEqual(old);
+    expect(await instance.load()).toEqual(saved);
+    await instance.save(saved, 5);
+    expect(await raw.get('records', 'state-before-slim')).toEqual(old);
+    raw.close();
+  });
   it('rejects stale-tab writes rather than overwriting newer records', async () => {
     const name = `steady-test-${crypto.randomUUID()}`;
     const first = database(name);
