@@ -3,14 +3,19 @@ import {
   emptyState,
   encodeBackup,
   fromStored,
-  hasFullCopies,
   stateSchema,
-  toStored,
+  toStoredSession,
   type AppState,
+  type Session,
 } from '../domain/state';
 
-/** The record as it was before saved workouts were slimmed, kept untouched as a fallback. */
-const FULL_COPY = 'state-before-slim';
+const DB_VERSION = 2;
+const RECORDS = 'records';
+const SESSIONS = 'sessions';
+/** Legacy single-record key from version 1; kept untouched after splitting as a fallback. */
+const LEGACY_STATE = 'state';
+/** Split app record (everything except `sessions`), paired with one record per workout in `sessions`. */
+const APP_META = 'app';
 
 class RevisionConflict extends Error {
   constructor() {
@@ -18,25 +23,62 @@ class RevisionConflict extends Error {
   }
 }
 
+function sortOldestFirst(sessions: Session[]): Session[] {
+  return [...sessions].sort(
+    (first, second) =>
+      first.date.localeCompare(second.date) ||
+      first.startedAt.localeCompare(second.startedAt) ||
+      first.id.localeCompare(second.id),
+  );
+}
+
+function combineMeta(meta: unknown, sessions: unknown[]): unknown {
+  return typeof meta === 'object' && meta !== null
+    ? { ...meta, sessions }
+    : { app: meta, sessions };
+}
+
 export class WorkoutDatabase {
   private database: Promise<IDBPDatabase>;
 
   constructor(name = 'steady-workout-v1') {
-    this.database = openDB(name, 1, {
+    this.database = openDB(name, DB_VERSION, {
       upgrade(database) {
-        database.createObjectStore('records');
+        if (!database.objectStoreNames.contains(RECORDS)) {
+          database.createObjectStore(RECORDS);
+        }
+        if (!database.objectStoreNames.contains(SESSIONS)) {
+          database.createObjectStore(SESSIONS, { keyPath: 'id' });
+        }
       },
     });
   }
 
-  /** The saved record exactly as stored, unchecked. */
+  /** The saved record(s) exactly as stored, unchecked, combined into one backup-shaped object. */
   async raw(): Promise<unknown> {
-    return (await this.database).get('records', 'state');
+    const database = await this.database;
+    const transaction = database.transaction([RECORDS, SESSIONS], 'readonly');
+    const meta = await transaction.objectStore(RECORDS).get(APP_META);
+    if (meta !== undefined) {
+      const sessions = await transaction.objectStore(SESSIONS).getAll();
+      await transaction.done;
+      return combineMeta(meta, sessions);
+    }
+    const legacy = await transaction.objectStore(RECORDS).get(LEGACY_STATE);
+    if (legacy !== undefined) {
+      await transaction.done;
+      return legacy;
+    }
+    const sessions = await transaction.objectStore(SESSIONS).getAll();
+    await transaction.done;
+    return sessions.length > 0 ? { sessions } : undefined;
   }
 
   async load(): Promise<AppState> {
     const record = await this.raw();
-    return record === undefined ? emptyState() : stateSchema.parse(fromStored(record));
+    if (record === undefined) return emptyState();
+    const parsed = stateSchema.parse(fromStored(record));
+    return { ...parsed, sessions: sortOldestFirst(parsed.sessions) };
   }
 
   async save(next: AppState, expectedRevision: number): Promise<AppState> {
@@ -48,18 +90,51 @@ export class WorkoutDatabase {
     });
     encodeBackup(saved);
     const database = await this.database;
-    const transaction = database.transaction('records', 'readwrite');
-    const record = await transaction.store.get('state');
-    const current = record === undefined ? emptyState() : stateSchema.parse(fromStored(record));
+    const transaction = database.transaction([RECORDS, SESSIONS], 'readwrite');
+    const recordsStore = transaction.objectStore(RECORDS);
+    const sessionsStore = transaction.objectStore(SESSIONS);
+
+    const meta = await recordsStore.get(APP_META);
+    const legacy = meta === undefined ? await recordsStore.get(LEGACY_STATE) : undefined;
+    const existingSessions = meta !== undefined ? await sessionsStore.getAll() : undefined;
+    const currentRecord = meta !== undefined ? combineMeta(meta, existingSessions ?? []) : legacy;
+    const current =
+      currentRecord === undefined ? emptyState() : stateSchema.parse(fromStored(currentRecord));
+
     if (current.revision !== expectedRevision) {
       transaction.abort();
       await transaction.done.catch(() => undefined);
       throw new RevisionConflict();
     }
-    if (hasFullCopies(record) && (await transaction.store.getKey(FULL_COPY)) === undefined) {
-      await transaction.store.put(record, FULL_COPY);
+
+    const nextStoredById = new Map(
+      saved.sessions.map((session) => [session.id, toStoredSession(session)] as const),
+    );
+    const existingById = new Map<string, string>();
+    for (const stored of existingSessions ?? []) {
+      if (
+        typeof stored === 'object' &&
+        stored !== null &&
+        'id' in stored &&
+        typeof stored.id === 'string'
+      ) {
+        existingById.set(stored.id, JSON.stringify(stored));
+      }
     }
-    await transaction.store.put(toStored(saved), 'state');
+
+    for (const [id, stored] of nextStoredById) {
+      if (existingById.get(id) !== JSON.stringify(stored)) {
+        await sessionsStore.put(stored);
+      }
+    }
+    for (const id of existingById.keys()) {
+      if (!nextStoredById.has(id)) {
+        await sessionsStore.delete(id);
+      }
+    }
+
+    const { sessions: _sessions, ...nextMeta } = saved;
+    await recordsStore.put(nextMeta, APP_META);
     await transaction.done;
     return saved;
   }

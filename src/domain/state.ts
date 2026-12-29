@@ -124,6 +124,28 @@ function expandExercise(record: unknown, original?: unknown): unknown {
   };
 }
 
+function mapSession(
+  session: unknown,
+  change: (exercise: never, original?: unknown) => unknown,
+): unknown {
+  if (typeof session !== 'object' || session === null || !('exercises' in session)) return session;
+  const { exercises } = session as { exercises: unknown };
+  if (!Array.isArray(exercises)) return session;
+  return {
+    ...session,
+    exercises: exercises.map((entry: Record<string, unknown>) => {
+      if (typeof entry !== 'object' || entry === null) return entry;
+      const original =
+        entry.originalExercise === undefined ? undefined : change(entry.originalExercise as never);
+      return {
+        ...entry,
+        exercise: change(entry.exercise as never, original),
+        ...(original !== undefined && { originalExercise: original }),
+      };
+    }),
+  };
+}
+
 function mapSessionExercises(
   record: unknown,
   change: (exercise: never, original?: unknown) => unknown,
@@ -133,45 +155,35 @@ function mapSessionExercises(
   if (!Array.isArray(sessions)) return record;
   return {
     ...record,
-    sessions: sessions.map((session) =>
-      typeof session !== 'object' || session === null || !Array.isArray(session.exercises)
-        ? session
-        : {
-            ...session,
-            exercises: session.exercises.map((entry: Record<string, unknown>) => {
-              if (typeof entry !== 'object' || entry === null) return entry;
-              const original =
-                entry.originalExercise === undefined
-                  ? undefined
-                  : change(entry.originalExercise as never);
-              return {
-                ...entry,
-                exercise: change(entry.exercise as never, original),
-                ...(original !== undefined && { originalExercise: original }),
-              };
-            }),
-          },
+    sessions: sessions.map((session) => mapSession(session, change)),
+  };
+}
+
+/** One workout as written to the phone or a backup file: targets and sets only. */
+export function toStoredSession(session: Session): unknown {
+  // Old swaps kept their reverse targets only in the alternative's text, which is not stored.
+  const normalized = {
+    ...session,
+    exercises: session.exercises.map((entry) =>
+      entry.exercise.id.endsWith(LEGACY_ALTERNATIVE_SUFFIX) && !entry.originalExercise
+        ? { ...entry, originalExercise: restoreLegacyOriginal(entry.exercise) }
+        : entry,
     ),
   };
+  return mapSession(normalized, (exercise: Exercise) => slimExercise(exercise));
+}
+
+/** One stored workout with each slim exercise filled in again. */
+export function fromStoredSession(record: unknown): unknown {
+  return mapSession(record, (exercise: unknown, original) => expandExercise(exercise, original));
 }
 
 /** The record as written to the phone or a backup file: sessions keep targets and sets only. */
 export function toStored(state: AppState): unknown {
-  return mapSessionExercises(
-    {
-      ...state,
-      // Old swaps kept their reverse targets only in the alternative's text, which is not stored.
-      sessions: state.sessions.map((session) => ({
-        ...session,
-        exercises: session.exercises.map((entry) =>
-          entry.exercise.id.endsWith(LEGACY_ALTERNATIVE_SUFFIX) && !entry.originalExercise
-            ? { ...entry, originalExercise: restoreLegacyOriginal(entry.exercise) }
-            : entry,
-        ),
-      })),
-    },
-    (exercise: Exercise) => slimExercise(exercise),
-  );
+  return {
+    ...state,
+    sessions: state.sessions.map(toStoredSession),
+  };
 }
 
 /** A stored record with each slim exercise filled in again, ready for `stateSchema`. */
@@ -179,16 +191,6 @@ export function fromStored(record: unknown): unknown {
   return mapSessionExercises(record, (exercise: unknown, original) =>
     expandExercise(exercise, original),
   );
-}
-
-/** True when the record still holds full exercise copies from before item 13. */
-export function hasFullCopies(record: unknown): boolean {
-  let full = false;
-  mapSessionExercises(record, (exercise: unknown) => {
-    full ||= typeof exercise === 'object' && exercise !== null && 'cues' in exercise;
-    return exercise;
-  });
-  return full;
 }
 
 const sideReps = z.number().int().min(1).max(3600);

@@ -48,10 +48,24 @@ function button(wrapper: VueWrapper, label: string) {
   return match;
 }
 async function savedData(): Promise<AppState> {
-  const database = await openDB(databaseName, 1);
-  const data = await database.get('records', 'state');
+  const database = await openDB(databaseName);
+  const meta = await database.get('records', 'app');
+  const data =
+    meta !== undefined
+      ? { ...meta, sessions: await database.getAll('sessions') }
+      : await database.get('records', 'state');
   database.close();
-  return data === undefined ? data : stateSchema.parse(fromStored(data));
+  if (data === undefined) return data;
+  const parsed = stateSchema.parse(fromStored(data));
+  return {
+    ...parsed,
+    sessions: [...parsed.sessions].sort(
+      (first, second) =>
+        first.date.localeCompare(second.date) ||
+        first.startedAt.localeCompare(second.startedAt) ||
+        first.id.localeCompare(second.id),
+    ),
+  };
 }
 /** What is kept of a session on the phone: targets and sets, not the programme's text. */
 const kept = (session: Session) =>
@@ -750,6 +764,7 @@ describe('working app integration', () => {
       );
     });
     async function open(sessions: typeof done) {
+      await deleteDB(databaseName);
       const database = await openDB(databaseName, 1, {
         upgrade: (entry) => entry.createObjectStore('records'),
       });
@@ -981,7 +996,7 @@ describe('working app integration', () => {
       data: { schemaVersion: 999, retained: true },
     });
 
-    const reopened = await openDB(databaseName, 1);
+    const reopened = await openDB(databaseName);
     expect(await reopened.get('records', 'state')).toEqual({ schemaVersion: 999, retained: true });
     reopened.close();
   });
