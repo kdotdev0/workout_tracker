@@ -23,6 +23,9 @@ import {
 import RestTimer from '@/components/session/RestTimer.vue';
 import SessionExercise from '@/components/session/SessionExercise.vue';
 import ExerciseProgress from '@/components/session/ExerciseProgress.vue';
+import { useScreenWakeLock } from '@/composables/useScreenWakeLock';
+
+useScreenWakeLock();
 
 const props = defineProps<{
   session: Session;

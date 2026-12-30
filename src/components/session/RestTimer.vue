@@ -55,6 +55,9 @@ const circumference = 2 * Math.PI * 20;
         done ? 'Rest complete' : 'Rest'
       }}</span>
     </div>
+    <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{
+      done ? 'Ready. Rest complete.' : ''
+    }}</span>
     <template v-if="!done">
       <Button
         variant="ghost"
