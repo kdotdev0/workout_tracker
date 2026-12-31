@@ -772,7 +772,7 @@ describe('working app integration', () => {
       database.close();
       return app();
     }
-    vi.setSystemTime(new Date(2026, 10, 17, 9));
+    vi.setSystemTime(new Date(2026, 10, 16, 9));
     // Two weeks on the calendar, but only five workouts.
     const short = await open(done.slice(0, 5));
     expect(short.text()).not.toContain('Two weeks of introduction done');
@@ -781,7 +781,7 @@ describe('working app integration', () => {
     vi.setSystemTime(new Date(2026, 10, 12, 9));
     const wrapper = await open(done);
     expect(wrapper.text()).not.toContain('Two weeks of introduction done');
-    vi.setSystemTime(new Date(2026, 10, 17, 9));
+    vi.setSystemTime(new Date(2026, 10, 16, 9));
     document.dispatchEvent(new Event('visibilitychange'));
     await vi.waitFor(() => expect(wrapper.text()).toContain('Two weeks of introduction done'));
     await button(wrapper, 'Switch to Full baseline').trigger('click');
@@ -806,6 +806,7 @@ describe('working app integration', () => {
   });
 
   it('nudges for a backup after a finished workout and clears once downloaded', async () => {
+    vi.setSystemTime(new Date(2026, 10, 16, 19)); // Monday, same day as the finished workout
     const upperA = startSession('upperA', '2026-11-16', 'intro');
     const done = finishSession(
       recordSet(upperA, upperA.exercises[0]!.exercise.id, {

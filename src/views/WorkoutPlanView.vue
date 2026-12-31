@@ -91,6 +91,16 @@ const progress = computed(() => (shown.value ? sessionProgress(shown.value) : nu
 const done = computed(() => !props.session && props.completed !== null);
 const skipped = computed(() => props.skippedDates.has(props.date));
 const future = computed(() => props.date > props.today);
+/** Single highest-priority reminder for the plan card, shown below the main action. */
+const notice = computed(() => {
+  if (props.moved) return 'moved' as const;
+  if (props.missed) return 'missed' as const;
+  if (props.lighterStart) return 'lighterStart' as const;
+  if (props.lighterDue) return 'lighterDue' as const;
+  if (workout.value && props.readyForBaseline && !shown.value) return 'baseline' as const;
+  if (props.backupDays !== null) return 'backup' as const;
+  return null;
+});
 // Swaps live on today's workout, so only before its sets are logged and never on a preview.
 function canSwap(exerciseId: string) {
   if (!workout.value || done.value || future.value || props.busy) return false;
@@ -176,73 +186,6 @@ function chooseWorkout(event: Event) {
       </p>
     </div>
     <div class="flex flex-col gap-4">
-      <p
-        v-if="missed"
-        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
-      >
-        You missed {{ workouts[missed].name }} this week.
-        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('workout', missed)"
-          >Do it today</Button
-        >
-      </p>
-      <p v-if="moved" class="bg-secondary rounded-lg px-3 py-2 text-xs leading-5">
-        {{ workouts[moved.workoutId].name }} moves to
-        {{ formatDate(moved.day, { weekday: 'long' }) }}.
-      </p>
-      <p
-        v-if="lighterStart"
-        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
-      >
-        Lighter week until {{ lighterEnd }}. Same weights, half the sets.
-        <Button
-          v-if="date === today"
-          variant="link"
-          size="sm"
-          class="h-auto p-0 text-xs"
-          @click="emit('lighterEnd')"
-          >End early</Button
-        >
-      </p>
-      <p
-        v-else-if="lighterDue"
-        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
-      >
-        {{
-          lighterDue.reason === 'weeks'
-            ? 'Six weeks of steady training.'
-            : `${lighterDue.count} lifts have stopped improving.`
-        }}
-        A lighter week helps you recover.
-        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('lighterStart')"
-          >Start lighter week</Button
-        >
-        <span aria-hidden="true">·</span>
-        <Button
-          variant="link"
-          size="sm"
-          class="text-muted-foreground h-auto p-0 text-xs"
-          @click="emit('lighterSnooze')"
-          >Not now</Button
-        >
-      </p>
-      <p
-        v-if="backupDays !== null"
-        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
-      >
-        {{ backupDays === 'never' ? 'No backup yet.' : `Last backup ${backupDays} days ago.` }}
-        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('settings')"
-          >Back up now</Button
-        >
-      </p>
-      <p
-        v-if="workout && readyForBaseline && !shown"
-        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
-      >
-        Two weeks of introduction done. Recovering well?
-        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('settings')"
-          >Switch to Full baseline</Button
-        >
-      </p>
       <div v-if="progress && shown" class="flex flex-col gap-2">
         <div class="flex justify-between text-xs font-medium">
           <span>{{ progress.done }} / {{ progress.total }} exercises done</span>
@@ -318,6 +261,82 @@ function chooseWorkout(event: Event) {
       >
         Log supplements<ArrowRight class="size-5" />
       </Button>
+      <p
+        v-if="notice === 'moved' && moved"
+        data-plan-notice
+        class="bg-secondary rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        {{ workouts[moved.workoutId].name }} moves to
+        {{ formatDate(moved.day, { weekday: 'long' }) }}.
+      </p>
+      <p
+        v-else-if="notice === 'missed' && missed"
+        data-plan-notice
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        You missed {{ workouts[missed].name }} this week.
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('workout', missed)"
+          >Do it today</Button
+        >
+      </p>
+      <p
+        v-else-if="notice === 'lighterStart' && lighterStart"
+        data-plan-notice
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        Lighter week until {{ lighterEnd }}. Same weights, half the sets.
+        <Button
+          v-if="date === today"
+          variant="link"
+          size="sm"
+          class="h-auto p-0 text-xs"
+          @click="emit('lighterEnd')"
+          >End early</Button
+        >
+      </p>
+      <p
+        v-else-if="notice === 'lighterDue' && lighterDue"
+        data-plan-notice
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        {{
+          lighterDue.reason === 'weeks'
+            ? 'Six weeks of steady training.'
+            : `${lighterDue.count} lifts have stopped improving.`
+        }}
+        A lighter week helps you recover.
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('lighterStart')"
+          >Start lighter week</Button
+        >
+        <span aria-hidden="true">·</span>
+        <Button
+          variant="link"
+          size="sm"
+          class="text-muted-foreground h-auto p-0 text-xs"
+          @click="emit('lighterSnooze')"
+          >Not now</Button
+        >
+      </p>
+      <p
+        v-else-if="notice === 'baseline'"
+        data-plan-notice
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        Two weeks of introduction done. Recovering well?
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('settings')"
+          >Switch to Full baseline</Button
+        >
+      </p>
+      <p
+        v-else-if="notice === 'backup' && backupDays !== null"
+        data-plan-notice
+        class="bg-secondary flex flex-wrap items-center gap-x-1 rounded-lg px-3 py-2 text-xs leading-5"
+      >
+        {{ backupDays === 'never' ? 'No backup yet.' : `Last backup ${backupDays} days ago.` }}
+        <Button variant="link" size="sm" class="h-auto p-0 text-xs" @click="emit('settings')"
+          >Back up now</Button
+        >
+      </p>
       <!-- Out of the way: only for a missed day or a busy station, not a change of plan. -->
       <details class="group/switch text-xs">
         <summary
