@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
-import { ArrowLeft, BellRing, ChevronLeft, ChevronRight, Timer, TrendingUp } from '@lucide/vue';
+import {
+  ArrowLeft,
+  BellRing,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Timer,
+  TrendingUp,
+  X,
+} from '@lucide/vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { formatDate } from '@/domain/dates';
-import { isForearmExercise, workouts } from '@/domain/programme';
+import { forearmStart, isForearmExercise, workouts } from '@/domain/programme';
 import {
   improvedExercises,
   isExerciseComplete,
@@ -50,7 +60,11 @@ const emit = defineEmits<{
 const firstOpen = props.session.exercises.findIndex((item) => !isExerciseComplete(item));
 const selected = shallowRef(firstOpen === -1 ? props.session.exercises.length - 1 : firstOpen);
 const confirmingFinish = shallowRef(false);
+const choosingExercise = shallowRef(false);
 const entry = computed(() => props.session.exercises[selected.value]!);
+const forearmBreakIndex = computed(() =>
+  forearmStart(props.session.exercises.map((item) => item.exercise)),
+);
 const progress = computed(() => sessionProgress(props.session));
 const allDone = computed(() => progress.value.done === progress.value.total);
 const setsLogged = computed(() => loggedSets(props.session));
@@ -79,6 +93,11 @@ async function selectExercise(index: number) {
   exerciseContent.value?.scrollIntoView?.({ block: 'start' });
   exerciseContent.value?.focus({ preventScroll: true });
 }
+
+async function jumpToExercise(index: number) {
+  choosingExercise.value = false;
+  await selectExercise(index);
+}
 </script>
 
 <template>
@@ -93,11 +112,21 @@ async function selectExercise(index: number) {
       </span>
     </div>
     <div class="flex flex-col gap-2">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span class="text-muted-foreground text-xs"
-          >Exercise {{ selected + 1 }} of {{ session.exercises.length
-          }}<template v-if="isForearmExercise(entry.exercise)"> · Forearms</template></span
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <button
+          type="button"
+          data-exercise-jump
+          aria-haspopup="dialog"
+          :aria-expanded="choosingExercise"
+          class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/60 -my-2.5 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium outline-none focus-visible:ring-2"
+          @click="choosingExercise = true"
         >
+          <span
+            >Exercise {{ selected + 1 }} of {{ session.exercises.length
+            }}<template v-if="isForearmExercise(entry.exercise)"> · Forearms</template></span
+          >
+          <ChevronDown class="size-3.5" aria-hidden="true" />
+        </button>
         <span class="text-xs font-medium whitespace-nowrap tabular-nums"
           >{{ progress.done }}/{{ progress.total }} exercises done</span
         >
@@ -188,6 +217,69 @@ async function selectExercise(index: number) {
       timerDone ? 'Ready' : timerDisplay
     }}
   </button>
+
+  <DialogRoot v-model:open="choosingExercise">
+    <DialogPortal>
+      <DialogOverlay class="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px]" />
+      <DialogContent
+        class="bg-card surface-edge fixed top-1/2 left-1/2 z-50 flex max-h-[82vh] w-[calc(100%-32px)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl p-5 shadow-2xl outline-none"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <DialogTitle class="text-lg font-semibold">Jump to exercise</DialogTitle>
+            <DialogDescription class="text-muted-foreground text-xs tabular-nums">
+              {{ workouts[session.workoutId].name }} · {{ progress.done }}/{{ progress.total }}
+              done
+            </DialogDescription>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="-mt-1 -mr-2"
+            aria-label="Close exercise list"
+            @click="choosingExercise = false"
+          >
+            <X class="size-4" />
+          </Button>
+        </div>
+        <ol class="flex flex-col gap-1 overflow-y-auto pr-0.5">
+          <template v-for="(item, index) in session.exercises" :key="item.exercise.id">
+            <li
+              v-if="index === forearmBreakIndex"
+              aria-hidden="true"
+              class="text-muted-foreground mt-2 border-t pt-2 text-[11px] font-medium tracking-wide uppercase"
+            >
+              Forearms
+            </li>
+            <li>
+              <button
+                type="button"
+                :aria-current="selected === index ? 'step' : undefined"
+                :class="[
+                  'focus-visible:ring-ring/60 flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-2',
+                  selected === index ? 'bg-secondary font-semibold' : 'hover:bg-secondary/60',
+                ]"
+                @click="jumpToExercise(index)"
+              >
+                <span
+                  class="flex size-5 shrink-0 items-center justify-center text-xs tabular-nums"
+                  aria-hidden="true"
+                >
+                  <Check v-if="isExerciseComplete(item)" class="text-success size-4" />
+                  <span v-else class="text-muted-foreground">{{ index + 1 }}</span>
+                </span>
+                <span class="min-w-0 flex-1 truncate">{{ item.exercise.name }}</span>
+                <span class="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {{ item.logs.length }}/{{ item.exercise.sets
+                  }}<span v-if="isExerciseComplete(item)" class="sr-only"> done</span>
+                </span>
+              </button>
+            </li>
+          </template>
+        </ol>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 
   <DialogRoot v-model:open="confirmingFinish">
     <DialogPortal>
